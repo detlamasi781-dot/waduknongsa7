@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renewable Energy Explorer | Fisika Kelas X (Fase E)</title>
+<style>
+  :root {
+    --emerald: #10b981;
+    --emerald-dark: #059669;
+    --emerald-light: #d1fae5;
+    --navy: #0f172a;
+    --navy-light: #1e293b;
+    --sun: #f59e0b;
+    --sun-light: #fef3c7;
+    --white: #ffffff;
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --radius: 14px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+  /* Offline Banner & Toast Notification */
+  #offline-banner {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: var(--danger); color: var(--white); text-align: center;
+    padding: 8px 16px; font-size: 0.9rem; font-weight: 600;
+  }
+  #toast-box {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    max-width: 360px; background: var(--navy); color: var(--white);
+    padding: 14px 18px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    border-left: 5px solid var(--emerald); display: none; font-size: 0.92rem; line-height: 1.4;
+    animation: fadeIn 0.25s ease;
+  }
+
+  /* Sidebar Navigation (Desktop) */
+  .sidebar {
+    width: 275px; background: var(--navy); color: var(--white);
+    display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0;
+    z-index: 100; transition: transform 0.3s ease;
+  }
+  .brand {
+    padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--emerald), var(--sun));
+    display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; color: var(--navy);
+  }
+  .brand h1 { font-size: 1.02rem; line-height: 1.2; color: var(--white); }
+  .brand span { font-size: 0.75rem; color: var(--emerald); font-weight: 600; }
+
+  /* Student Badge in Sidebar */
+  .sidebar-student {
+    margin: 12px 12px 4px; padding: 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    font-size: 0.82rem;
+  }
+  .sidebar-student strong { display: block; color: var(--sun); font-size: 0.9rem; margin-bottom: 2px; }
+  .sidebar-student span { color: #cbd5e1; }
+
+  .nav-list { list-style: none; padding: 10px 12px; flex: 1; overflow-y: auto; }
+  .nav-item {
+    padding: 11px 14px; margin-bottom: 5px; border-radius: 10px;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    font-size: 0.91rem; color: #cbd5e1; transition: all 0.2s; min-height: 44px;
+  }
+  .nav-item:hover { background: var(--navy-light); color: var(--white); }
+  .nav-item.active { background: var(--emerald); color: var(--navy); font-weight: 700; }
+
+  .sidebar-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; color: #94a3b8; }
+
+  /* Mobile Header */
+  .mobile-header {
+    display: none; position: fixed; top: 0; left: 0; right: 0; height: 60px;
+    background: var(--navy); color: var(--white); z-index: 90;
+    padding: 0 16px; align-items: center; justify-content: space-between;
+  }
+  .menu-toggle {
+    background: var(--navy-light); border: none; color: var(--white);
+    padding: 8px 12px; border-radius: 8px; font-size: 1.2rem; cursor: pointer; min-height: 44px; min-width: 44px;
+  }
+
+  /* Main Content */
+  .main-content { margin-left: 275px; flex: 1; padding: 28px; max-width: 1200px; width: 100%; }
+  .section { display: none; animation: fadeIn 0.35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Typography & Cards */
+  .page-header { margin-bottom: 24px; }
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 20px;
+    background: var(--emerald-light); color: var(--emerald-dark);
+    font-size: 0.8rem; font-weight: 700; margin-bottom: 8px;
+  }
+  .page-header h2 { font-size: 1.8rem; color: var(--navy); margin-bottom: 6px; }
+  .page-header p { color: var(--text-muted); font-size: 1rem; }
+
+  .card {
+    background: var(--white); border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 10px; border: none; font-weight: 600;
+    font-size: 0.95rem; cursor: pointer; transition: all 0.2s; min-height: 44px; text-decoration: none;
+  }
+  .btn-primary { background: var(--emerald); color: var(--navy); }
+  .btn-primary:hover { background: var(--emerald-dark); color: var(--white); }
+  .btn-secondary { background: var(--navy); color: var(--white); }
+  .btn-secondary:hover { background: var(--navy-light); }
+  .btn-sun { background: var(--sun); color: var(--navy); }
+  .btn-sun:hover { filter: brightness(0.95); }
+  .btn-outline { background: transparent; border: 2px solid var(--navy); color: var(--navy); }
+  .btn-outline:hover { background: var(--navy); color: var(--white); }
+
+  /* Hero Section */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 60%, var(--emerald-dark) 100%);
+    color: var(--white); border-radius: 20px; padding: 34px; margin-bottom: 24px;
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center;
+  }
+  .hero h1 { font-size: 2.1rem; margin: 10px 0; line-height: 1.2; }
+  .hero p { color: #e2e8f0; margin-bottom: 20px; line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Student Identity Card on Home */
+  .identity-card {
+    border: 2px solid var(--emerald);
+    background: linear-gradient(to right, #ffffff, #f0fdf4);
+  }
+
+  /* Progress Bar */
+  .progress-wrap { background: #e2e8f0; border-radius: 99px; height: 14px; overflow: hidden; margin: 10px 0; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--emerald), var(--sun));
+    width: 0%; transition: width 0.5s ease;
+  }
+
+  /* Energy Cards */
+  .energy-card {
+    background: var(--white); border-radius: var(--radius); padding: 20px;
+    border: 2px solid var(--border); cursor: pointer; transition: all 0.25s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .energy-card:hover { transform: translateY(-4px); border-color: var(--emerald); box-shadow: var(--shadow); }
+  .energy-card.visited { border-left: 6px solid var(--emerald); }
+  .energy-icon { font-size: 2.4rem; margin-bottom: 10px; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72);
+    z-index: 200; padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--white); max-width: 820px; width: 100%; border-radius: 18px;
+    padding: 28px; margin: 20px auto; position: relative; animation: fadeIn 0.25s ease;
+  }
+  .modal-close {
+    position: absolute; top: 18px; right: 18px; background: #f1f5f9; border: none;
+    width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+  }
+
+  /* Flow Diagram */
+  .energy-flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: #f1f5f9; padding: 14px; border-radius: 12px; margin: 14px 0;
+  }
+  .flow-node {
+    background: var(--navy); color: var(--white); padding: 8px 14px;
+    border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+  }
+  .flow-node.highlight { background: var(--emerald); color: var(--navy); }
+  .flow-arrow { font-weight: 800; color: var(--sun); font-size: 1.2rem; }
+
+  /* Simulation Canvas */
+  .sim-stage {
+    background: var(--navy); border-radius: 16px; padding: 20px; color: var(--white);
+    text-align: center; margin: 16px 0; position: relative; overflow: hidden;
+  }
+  .sim-svg { width: 100%; max-width: 680px; height: 240px; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  @keyframes pulseFlow { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+  .anim-spin { transform-origin: center; animation: spin 2s linear infinite; animation-play-state: paused; }
+  .anim-flow { animation: pulseFlow 1.2s ease-in-out infinite; animation-play-state: paused; }
+  .sim-running .anim-spin, .sim-running .anim-flow { animation-play-state: running; }
+
+  /* Tabs & Quiz Options */
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--white); cursor: pointer; font-weight: 600; min-height: 44px;
+  }
+  .tab-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  .option-btn {
+    display: block; width: 100%; text-align: left; padding: 14px 16px;
+    margin-bottom: 10px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--white); cursor: pointer; font-size: 0.95rem; transition: 0.2s; min-height: 48px;
+  }
+  .option-btn:hover { border-color: var(--emerald); background: #f0fdf4; }
+  .option-btn.selected { border-color: var(--navy); background: #e0f2fe; font-weight: 600; }
+  .option-btn.correct { border-color: var(--emerald); background: var(--emerald-light); }
+  .option-btn.wrong { border-color: var(--danger); background: #fee2e2; }
+
+  /* Inputs & Tables */
+  input[type="text"], select, textarea {
+    width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 0.95rem; margin-top: 6px; margin-bottom: 14px; background: var(--white);
+  }
+  textarea { min-height: 100px; resize: vertical; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  th, td { padding: 12px; border: 1px solid var(--border); text-align: left; font-size: 0.92rem; }
+  th { background: var(--navy); color: var(--white); }
+  tr:nth-child(even) { background: #f8fafc; }
+
+  .feedback-box {
+    padding: 14px; border-radius: 10px; margin-top: 12px; font-size: 0.92rem; line-height: 1.5;
+  }
+  .feedback-ok { background: var(--emerald-light); border-left: 4px solid var(--emerald-dark); color: #064e3b; }
+  .feedback-err { background: #fee2e2; border-left: 4px solid var(--danger); color: #7f1d1d; }
+
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-header { display: flex; }
+    .main-content { margin-left: 0; padding: 80px 16px 32px; }
+    .hero { grid-template-columns: 1fr; padding: 24px; }
+    .hero h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="offline-banner">⚠️ Koneksi internet terputus. Mode offline aktif (progres lokal tersimpan, sinkronisasi Google Sheets menunggu koneksi).</div>
+<div id="toast-box"></div>
+
+<!-- Mobile Header -->
+<header class="mobile-header">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="brand-icon" style="width:34px;height:34px;font-size:1rem;">⚡</div>
+    <div>
+      <strong style="display:block;font-size:0.95rem;">Renewable Energy Explorer</strong>
+      <small id="mobile-student-label" style="color:#cbd5e1;font-size:0.75rem;">Siswa: Belum Diisi</small>
+    </div>
+  </div>
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+</header>
+
+<!-- Sidebar Navigation -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-icon">⚡</div>
+    <div>
+      <h1>Renewable Energy Explorer</h1>
+      <span>Fisika Kelas X • Fase E</span>
+    </div>
+  </div>
+
+  <!-- Kartu Identitas Ringkas di Sidebar -->
+  <div class="sidebar-student">
+    <strong id="side-student-name">👤 Peserta Didik</strong>
+    <span id="side-student-meta">Silakan isi identitas di Beranda</span>
+  </div>
+
+  <ul class="nav-list" id="nav-list">
+    <li class="nav-item active" data-target="home" onclick="navigate('home')">🏠 Beranda (Home)</li>
+    <li class="nav-item" data-target="intro" onclick="navigate('intro')">📘 Mengenal Energi Terbarukan</li>
+    <li class="nav-item" data-target="explore" onclick="navigate('explore')">🔋 Jelajahi 6 Energi</li>
+    <li class="nav-item" data-target="sim" onclick="navigate('sim')">⚙️ Simulasi Perubahan Energi</li>
+    <li class="nav-item" data-target="games" onclick="navigate('games')">🎮 Energy Challenge (Game)</li>
+    <li class="nav-item" data-target="cases" onclick="navigate('cases')">🧠 Tantangan Berpikir Kritis</li>
+    <li class="nav-item" data-target="eval" onclick="navigate('eval')">📝 Evaluasi (Energy Test)</li>
+    <li class="nav-item" data-target="reflect" onclick="navigate('reflect')">💭 Refleksi Pembelajaran</li>
+    <li class="nav-item" data-target="progress" onclick="navigate('progress')">📊 Progres Belajar</li>
+  </ul>
+  <div class="sidebar-footer">
+    Progres Belajar: <strong id="sidebar-pct">0%</strong>
+    <div class="progress-wrap" style="height:8px;margin-top:6px;">
+      <div class="progress-fill" id="sidebar-bar"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <!-- 1. BERANDA (HOME) -->
+  <section id="home" class="section active">
+    <div class="hero">
+      <div>
+        <span class="badge" style="background:var(--sun);color:var(--navy);">FISIKA SMA KELAS X • FASE E</span>
+        <h1>RENEWABLE ENERGY EXPLORER</h1>
+        <p>"Jelajahi Energi Terbarukan, Pahami Teknologinya, dan Wujudkan Masa Depan Berkelanjutan."</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="navigate('intro')">🚀 MULAI EKSPLORASI</button>
+          <button class="btn btn-sun" onclick="openGuideModal()">📖 PETUNJUK PENGGUNAAN</button>
+          <a href="LINK_GOOGLE_DOCS" target="_blank" rel="noopener" class="btn btn-outline" style="border-color:#fff;color:#fff;">📄 BACA MATERI LENGKAP</a>
+        </div>
+      </div>
+      <!-- Ilustrasi SVG 5 Sumber Energi -->
+      <div style="background:rgba(255,255,255,0.08);border-radius:16px;padding:16px;text-align:center;">
+        <svg viewBox="0 0 360 220" width="100%" aria-label="Ilustrasi Energi Terbarukan">
+          <circle cx="60" cy="45" r="22" fill="#f59e0b"/>
+          <g stroke="#fbbf24" stroke-width="3">
+            <line x1="60" y1="12" x2="60" y2="20"/><line x1="60" y1="70" x2="60" y2="78"/>
+            <line x1="27" y1="45" x2="35" y2="45"/><line x1="85" y1="45" x2="93" y2="45"/>
+          </g>
+          <polygon points="25,135 85,135 95,165 15,165" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+          <line x1="50" y1="135" x2="45" y2="165" stroke="#93c5fd"/><line x1="65" y1="135" x2="70" y2="165" stroke="#93c5fd"/>
+          <rect x="48" y="165" width="14" height="20" fill="#94a3b8"/>
+          <rect x="148" y="85" width="6" height="100" fill="#e2e8f0"/>
+          <g transform="translate(151,85)">
+            <polygon points="0,0 -4,-38 4,-38" fill="#10b981"/>
+            <polygon points="0,0 34,18 30,24" fill="#10b981"/>
+            <polygon points="0,0 -34,18 -30,24" fill="#10b981"/>
+            <circle cx="0" cy="0" r="5" fill="#f59e0b"/>
+          </g>
+          <polygon points="195,185 245,95 295,185" fill="#334155"/>
+          <path d="M240,85 Q235,70 245,60 Q255,50 245,38" stroke="#f8fafc" stroke-width="3" fill="none"/>
+          <rect x="285" y="135" width="60" height="50" fill="#0284c7" rx="4"/>
+          <path d="M285,155 Q315,145 345,155" stroke="#bae6fd" stroke-width="3" fill="none"/>
+          <path d="M185,185 C185,160 215,155 215,175 C215,190 195,190 185,185 Z" fill="#10b981"/>
+          <rect x="10" y="185" width="340" height="10" rx="5" fill="#10b981"/>
+        </svg>
+        <small style="color:#cbd5e1;display:block;margin-top:6px;">Surya • Angin • Panas Bumi • Bioenergi • Air</small>
+      </div>
+    </div>
+
+    <!-- KARTU IDENTITAS SISWA -->
+    <div class="card identity-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div>
+          <span class="badge" style="margin-bottom:4px;">DATA DIRI PESERTA DIDIK</span>
+          <h3>🪪 Identitas Siswa</h3>
+        </div>
+        <span id="id-saved-badge" class="badge" style="background:#e2e8f0;color:#475569;">Belum Tersimpan</span>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.93rem;margin-bottom:14px;">
+        Lengkapi identitasmu satu kali di sini. Data ini otomatis digunakan pada <strong>Evaluasi</strong>, <strong>Refleksi</strong>, dan <strong>Rekap Nilai Guru</strong>.
+      </p>
+      <div class="grid-2" style="gap:14px;">
+        <div>
+          <label><strong>Nama Lengkap Siswa *</strong></label>
+          <input type="text" id="global-name" placeholder="Contoh: Raka Pratama">
+        </div>
+        <div>
+          <label><strong>Kelas *</strong></label>
+          <input type="text" id="global-class" placeholder="Contoh: X-1 / X Fase E-2">
+        </div>
+        <div>
+          <label><strong>Nomor Absen / NISN</strong></label>
+          <input type="text" id="global-absen" placeholder="Contoh: 18 / 0081234567">
+        </div>
+        <div>
+          <label><strong>Asal Sekolah</strong></label>
+          <input type="text" id="global-school" placeholder="Contoh: SMAN 1 Batam">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary" onclick="saveStudentIdentity()">💾 Simpan Identitas Siswa</button>
+        <span id="identity-msg" style="font-size:0.9rem;color:var(--emerald-dark);font-weight:600;"></span>
+      </div>
+    </div>
+
+    <!-- Capaian & Indikator Progres -->
+    <div class="grid-2">
+      <div class="card">
+        <h3>🎯 Capaian & Tujuan Pembelajaran</h3>
+        <p style="margin:8px 0;color:var(--text-muted);"><strong>Capaian Pembelajaran (Fase E):</strong> Peserta didik memahami bentuk-bentuk energi terbarukan serta penerapannya dalam teknologi berkelanjutan.</p>
+        <ul style="padding-left:20px;line-height:1.7;font-size:0.93rem;">
+          <li>Menjelaskan pengertian dan karakteristik energi terbarukan.</li>
+          <li>Mengidentifikasi 6 bentuk energi terbarukan beserta prinsip kerjanya.</li>
+          <li>Menganalisis perubahan bentuk energi pada teknologi pembangkit listrik.</li>
+          <li>Mengevaluasi pemanfaatan energi terbarukan di Indonesia & dunia.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📈 Status Progres Belajar Kamu</h3>
+        <p style="margin:8px 0;color:var(--text-muted);">Selesaikan eksplorasi 6 materi, simulasi, mini-game, dan evaluasi untuk mencapai 100%.</p>
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:14px;">
+          <span>Total Penyelesaian</span>
+          <span id="home-pct">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="home-bar"></div></div>
+        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;font-size:0.88rem;">
+          <span class="badge">Materi: <span id="home-mat-count">0</span>/6</span>
+          <span class="badge" style="background:var(--sun-light);color:#92400e;">Game: <span id="home-game-count">0</span>/5</span>
+          <span class="badge" style="background:#e0f2fe;color:#075985;">Evaluasi: <span id="home-eval-score">Belum</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MENGENAL ENERGI TERBARUKAN -->
+  <section id="intro" class="section">
+    <div class="page-header">
+      <span class="badge">MODUL DASAR</span>
+      <h2>Mengenal Energi Terbarukan</h2>
+      <p>Memahami konsep fundamental energi berkelanjutan dan urgensi transisi energi global.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>💡 Pengertian Energi Terbarukan</h3>
+        <p style="margin-top:10px;line-height:1.6;"><strong>Energi terbarukan</strong> adalah energi yang berasal dari proses alam yang berkelanjutan dan dapat diperbarui secara alami dalam waktu singkat relatif terhadap skala waktu kehidupan manusia, seperti sinar matahari, angin, aliran air, panas bumi, biomassa, dan gerakan air laut.</p>
+        <div class="feedback-box feedback-ok" style="margin-top:14px;">
+          <strong>Fenomena Sehari-hari:</strong> Jemuran pakaian yang mengering oleh radiasi matahari, perahu layar nelayan di pesisir Kepulauan Riau yang bergerak akibat angin laut, serta kincir air tradisional di pedesaan merupakan bukti nyata pemanfaatan energi terbarukan.
+        </div>
+      </div>
+      <div class="card">
+        <h3>✨ Karakteristik Utama</h3>
+        <ul style="padding-left:20px;margin-top:10px;line-height:1.8;">
+          <li><strong>Berkelanjutan:</strong> Tidak akan habis meskipun digunakan terus-menerus.</li>
+          <li><strong>Ramah Lingkungan:</strong> Emisi gas rumah kaca (CO₂) sangat rendah atau nol saat beroperasi.</li>
+          <li><strong>Bergantung Kondisi Geografis & Cuaca:</strong> Potensinya bervariasi tiap wilayah (misal: wilayah tropis kaya surya, wilayah vulkanik kaya panas bumi).</li>
+          <li><strong>Desentralisasi:</strong> Dapat dibangun dalam skala kecil/mandiri di daerah terpencil atau pulau-pulau kecil.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚖️ Infografik Perbandingan: Energi Terbarukan vs Tidak Terbarukan</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspek Pembanding</th>
+              <th>Energi Terbarukan (Renewable)</th>
+              <th>Energi Tidak Terbarukan (Fosil)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sumber Utama</strong></td>
+              <td>Matahari, angin, air, panas bumi, biomassa, laut.</td>
+              <td>Batu bara, minyak bumi, gas alam.</td>
+            </tr>
+            <tr>
+              <td><strong>Waktu Pembentukan</strong></td>
+              <td>Terus tersedia / siklus alam harian hingga tahunan.</td>
+              <td>Jutaan tahun dari fosil organisme purba.</td>
+            </tr>
+            <tr>
+              <td><strong>Dampak Lingkungan</strong></td>
+              <td>Minim polusi udara dan emisi karbon rendah.</td>
+              <td>Menghasilkan emisi CO₂, SOₓ, dan memicu pemanasan global.</td>
+            </tr>
+            <tr>
+              <td><strong>Ketersediaan Jangka Panjang</strong></td>
+              <td>Tidak terbatas selama siklus alam berlangsung.</td>
+              <td>Terbatas dan cadangannya semakin menipis.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🌍 Mengapa Manusia Membutuhkan Energi Terbarukan?</h3>
+        <p style="margin-top:8px;line-height:1.6;">1. <strong>Krisis Iklim:</strong> Pembakaran bahan bakar fosil meningkatkan konsentrasi gas rumah kaca yang memicu kenaikan suhu bumi.<br>
+        2. <strong>Ketahanan Energi:</strong> Mengurangi ketergantungan pada impor bahan bakar fosil yang harganya fluktuatif.<br>
+        3. <strong>Akses Listrik Daerah 3T:</strong> Membantu elektrifikasi pulau-pulau kecil yang sulit dijangkau jaringan kabel listrik pusat.</p>
+      </div>
+      <div class="card">
+        <h3>🌱 Manfaat bagi Lingkungan & Kehidupan</h3>
+        <p style="margin-top:8px;line-height:1.6;">1. Kualitas udara lebih bersih sehingga menurunkan risiko penyakit pernapasan.<br>
+        2. Mengurangi pencemaran air dan kerusakan ekosistem akibat penambangan fosil.<br>
+        3. Membuka lapangan kerja baru di sektor teknologi hijau dan ekonomi sirkular (seperti pengolahan sampah organik menjadi biogas).</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="markIntroRead(); navigate('explore')">Lanjut ke Jelajahi 6 Energi →</button>
+  </section>
+
+  <!-- 3. JELAJAHI 6 BENTUK ENERGI TERBARUKAN -->
+  <section id="explore" class="section">
+    <div class="page-header">
+      <span class="badge">EKSPLORASI INTERAKTIF</span>
+      <h2>Jelajahi 6 Bentuk Energi Terbarukan</h2>
+      <p>Klik setiap kartu untuk mempelajari prinsip kerja Fisika, diagram perubahan energi, animasi, dan kuis mini.</p>
+    </div>
+    <div class="grid-3" id="energy-cards-grid"></div>
+  </section>
+
+  <!-- 4. SIMULASI PERUBAHAN ENERGI -->
+  <section id="sim" class="section">
+    <div class="page-header">
+      <span class="badge">LABORATORIUM VIRTUAL</span>
+      <h2>Simulasi Perubahan Energi</h2>
+      <p>Amati bagaimana energi input dikonversi menjadi energi listrik melalui sistem pembangkit.</p>
+    </div>
+
+    <div class="card">
+      <div class="tab-bar" id="sim-tabs">
+        <button class="tab-btn active" onclick="selectSim('surya', this)">☀️ Panel Surya</button>
+        <button class="tab-btn" onclick="selectSim('angin', this)">💨 Turbin Angin</button>
+        <button class="tab-btn" onclick="selectSim('air', this)">💧 PLTA (Air)</button>
+        <button class="tab-btn" onclick="selectSim('geotermal', this)">🌋 PLTP (Panas Bumi)</button>
+        <button class="tab-btn" onclick="selectSim('biogas', this)">🌿 Biogas</button>
+        <button class="tab-btn" onclick="selectSim('laut', this)">🌊 Energi Laut</button>
+      </div>
+
+      <div id="sim-flow-display" class="energy-flow"></div>
+
+      <div class="sim-stage" id="sim-stage">
+        <svg id="sim-svg" class="sim-svg" viewBox="0 0 680 240"></svg>
+        <p id="sim-caption" style="margin-top:10px;color:#cbd5e1;font-size:0.95rem;"></p>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn btn-primary" onclick="controlSim('start')">▶️ START</button>
+        <button class="btn btn-sun" onclick="controlSim('pause')">⏸️ PAUSE</button>
+        <button class="btn btn-outline" onclick="controlSim('reset')">🔄 RESET</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GAME EDUKASI (ENERGY CHALLENGE) -->
+  <section id="games" class="section">
+    <div class="page-header">
+      <span class="badge">GAME-BASED LEARNING</span>
+      <h2>Energy Challenge (5 Tantangan Interaktif)</h2>
+      <p>Uji ketangkasan dan pemahaman konsep Fisika kamu dalam batas waktu tertentu!</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="tab-bar" style="margin-bottom:0;">
+          <button class="tab-btn active" onclick="loadGame(1, this)">1. Tebak Sumber</button>
+          <button class="tab-btn" onclick="loadGame(2, this)">2. Pasangkan Teknologi</button>
+          <button class="tab-btn" onclick="loadGame(3, this)">3. Susun Energi</button>
+          <button class="tab-btn" onclick="loadGame(4, this)">4. Benar / Salah</button>
+          <button class="tab-btn" onclick="loadGame(5, this)">5. Misi Bumi</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label for="game-timer-select" style="font-size:0.88rem;font-weight:600;">Waktu:</label>
+          <select id="game-timer-select" style="width:auto;margin:0;padding:8px;">
+            <option value="30">30 Detik</option>
+            <option value="60" selected>60 Detik</option>
+            <option value="90">90 Detik</option>
+          </select>
+          <span class="badge" style="background:var(--navy);color:#fff;margin:0;">⏱️ <span id="game-timer-display">60</span>s</span>
+          <span class="badge" style="margin:0;">🏆 Skor: <span id="game-score-display">0</span></span>
+        </div>
+      </div>
+
+      <div id="game-arena"></div>
+    </div>
+  </section>
+
+  <!-- 6. TANTANGAN BERPIKIR KRITIS -->
+  <section id="cases" class="section">
+    <div class="page-header">
+      <span class="badge">PENALARAN C3 & C4</span>
+      <h2>Tantangan Berpikir Kritis</h2>
+      <p>Analisis studi kasus kontekstual dan tuliskan argumentasi ilmiah berbasis konsep Fisika.</p>
+    </div>
+    <div id="cases-container"></div>
+  </section>
+
+  <!-- 7. EVALUASI (ENERGY TEST) -->
+  <section id="eval" class="section">
+    <div class="page-header">
+      <span class="badge">ASESMEN SUMATIF</span>
+      <h2>Evaluasi Pembelajaran (Energy Test)</h2>
+      <p>15 soal mencakup pemahaman konsep, studi kasus, dan penalaran tingkat tinggi (C3–C4).</p>
+    </div>
+
+    <!-- Form Identitas -->
+    <div class="card" id="eval-start-card">
+      <h3>Konfirmasi Identitas Peserta Didik</h3>
+      <p style="color:var(--text-muted);margin-bottom:14px;">Pastikan identitas berikut sudah benar sebelum memulai evaluasi. Hasil akan tersimpan otomatis ke rekap guru.</p>
+      <div class="grid-2">
+        <div>
+          <label><strong>Nama Lengkap *</strong></label>
+          <input type="text" id="student-name" placeholder="Contoh: Raka Pratama">
+        </div>
+        <div>
+          <label><strong>Kelas *</strong></label>
+          <input type="text" id="student-class" placeholder="Contoh: X-1 / X IPA 2">
+        </div>
+        <div>
+          <label><strong>Nomor Absen / NISN</strong></label>
+          <input type="text" id="student-absen" placeholder="Contoh: 18">
+        </div>
+        <div>
+          <label><strong>Asal Sekolah</strong></label>
+          <input type="text" id="student-school" placeholder="Contoh: SMAN 1 Batam">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startEvaluation()">Mulai Evaluasi (15 Soal) →</button>
+    </div>
+
+    <!-- Area Soal -->
+    <div class="card" id="eval-quiz-card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <span class="badge" id="q-category-badge">Pemahaman Konsep</span>
+        <strong>Soal <span id="q-num">1</span> dari 15</strong>
+      </div>
+      <div id="q-nav-dots" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;"></div>
+      <h3 id="q-text" style="margin-bottom:16px;line-height:1.5;"></h3>
+      <div id="q-options"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:20px;gap:10px;">
+        <button class="btn btn-outline" id="btn-prev-q" onclick="changeQuestion(-1)">← Sebelumnya</button>
+        <button class="btn btn-secondary" id="btn-next-q" onclick="changeQuestion(1)">Selanjutnya →</button>
+        <button class="btn btn-primary" id="btn-finish-q" onclick="requestFinishEvaluation()" style="display:none;">✅ Selesai & Kirim Nilai</button>
+      </div>
+    </div>
+
+    <!-- Hasil Evaluasi -->
+    <div class="card" id="eval-result-card" style="display:none;"></div>
+  </section>
+
+  <!-- 8. REFLEKSI PEMBELAJARAN -->
+  <section id="reflect" class="section">
+    <div class="page-header">
+      <span class="badge">METAKOGNISI</span>
+      <h2>Refleksi Pembelajaran</h2>
+      <p>Ungkapkan pemahaman dan gagasanmu setelah menjelajahi teknologi energi terbarukan.</p>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label><strong>Nama Peserta Didik *</strong></label>
+          <input type="text" id="ref-name" placeholder="Masukkan nama lengkap">
+        </div>
+        <div>
+          <label><strong>Kelas *</strong></label>
+          <input type="text" id="ref-class" placeholder="Contoh: X-1">
+        </div>
+      </div>
+      <label><strong>1. Bentuk energi terbarukan apa yang paling menarik menurutmu? Mengapa?</strong></label>
+      <textarea id="ref-q1" placeholder="Tuliskan jawabanmu..."></textarea>
+
+      <label><strong>2. Apa perubahan energi yang terjadi pada teknologi tersebut?</strong></label>
+      <textarea id="ref-q2" placeholder="Contoh: Energi kinetik angin -> energi mekanik turbin -> energi listrik..."></textarea>
+
+      <label><strong>3. Bagaimana energi terbarukan dapat membantu kehidupan manusia dan lingkungan?</strong></label>
+      <textarea id="ref-q3" placeholder="Tuliskan jawabanmu..."></textarea>
+
+      <label><strong>4. Jika kamu menjadi seorang ilmuwan, teknologi energi terbarukan apa yang ingin kamu kembangkan?</strong></label>
+      <textarea id="ref-q4" placeholder="Tuliskan ide inovatifmu..."></textarea>
+
+      <button class="btn btn-primary" onclick="submitReflection()">📤 KIRIM REFLEKSI</button>
+      <div id="ref-status"></div>
+    </div>
+  </section>
+
+  <!-- 9. PROGRES BELAJAR -->
+  <section id="progress" class="section">
+    <div class="page-header">
+      <span class="badge">DASHBOARD PESERTA DIDIK</span>
+      <h2>Progres Belajar & Rekap Pencapaian</h2>
+      <p>Pantau perkembangan belajarmu pada seluruh aktivitas Renewable Energy Explorer.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📊 Ringkasan Aktivitas</h3>
+        <table>
+          <tr><th>Komponen Pembelajaran</th><th>Capaian</th></tr>
+          <tr><td>Identitas Siswa</td><td id="prog-identity">Belum Dilengkapi</td></tr>
+          <tr><td>Materi Energi Terbarukan Dipelajari</td><td id="prog-mat">0% (0/6 Energi)</td></tr>
+          <tr><td>Mini-Game Diselesaikan</td><td id="prog-game">0 dari 5 Game</td></tr>
+          <tr><td>Total Poin Penghargaan Game</td><td id="prog-game-pts">0 Poin</td></tr>
+          <tr><td>Nilai Evaluasi Akhir (Energy Test)</td><td id="prog-eval">Belum Dikerjakan</td></tr>
+          <tr><td>Status Penyelesaian Pembelajaran</td><td id="prog-status">Dalam Proses</td></tr>
+        </table>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn btn-outline" onclick="requestResetProgress()">🗑️ Reset Progres Lokal</button>
+          <a href="LINK_GOOGLE_DOCS" target="_blank" rel="noopener" class="btn btn-secondary">📄 Buka Materi Google Docs</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🏅 Lencana Penghargaan (Badges)</h3>
+        <div id="badges-list" style="display:grid;gap:12px;margin-top:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL DETAIL MATERI, PETUNJUK & KONFIRMASI -->
+<div class="modal-backdrop" id="app-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()" aria-label="Tutup">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   KONFIGURASI INTEGRASI GOOGLE APPS SCRIPT & DOKUMEN
+   Ganti placeholder di bawah ini setelah deployment Google Apps Script selesai
+   ========================================================================== */
+const CONFIG = {
+  GOOGLE_APPS_SCRIPT_URL: "GOOGLE_APPS_SCRIPT_URL",
+  LINK_GOOGLE_DOCS: "LINK_GOOGLE_DOCS",
+  LINK_GOOGLE_SHEETS: "LINK_GOOGLE_SHEETS"
+};
+
+/* ==========================================================================
+   SISTEM NOTIFIKASI TOAST & DIALOG KONFIRMASI CUSTOM (PENGGANTI ALERT/CONFIRM)
+   ========================================================================== */
+let toastTimeout = null;
+function showToast(message, isError = false) {
+  const box = document.getElementById("toast-box");
+  box.style.borderLeftColor = isError ? "var(--danger)" : "var(--emerald)";
+  box.innerHTML = message;
+  box.style.display = "block";
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { box.style.display = "none"; }, 4000);
+}
+
+function showConfirmModal(title, message, onConfirmCallback) {
+  document.getElementById("modal-body").innerHTML = `
+    <span class="badge" style="background:var(--sun-light);color:#92400e;">KONFIRMASI</span>
+    <h3 style="margin-bottom:10px;color:var(--navy);">${title}</h3>
+    <p style="line-height:1.6;margin-bottom:20px;color:var(--text-muted);">${message}</p>
+    <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" id="modal-confirm-yes">Ya, Lanjutkan</button>
+    </div>
+  `;
+  document.getElementById("app-modal").classList.add("open");
+  document.getElementById("modal-confirm-yes").onclick = () => {
+    closeModal();
+    onConfirmCallback();
+  };
+}
+
+/* ==========================================================================
+   MANAJEMEN STATE & IDENTITAS SISWA
+   ========================================================================== */
+const defaultState = {
+  student: { name: "", className: "", absen: "", school: "" },
+  introRead: false,
+  visitedEnergies: [],
+  simVisited: [],
+  completedGames: {},
+  gameScores: { 1:0, 2:0, 3:0, 4:0, 5:0 },
+  evalResult: null,
+  reflectionSent: false
+};
+
+let appState = JSON.parse(localStorage.getItem("ree_state_v2")) || JSON.parse(JSON.stringify(defaultState));
+function saveState() {
+  localStorage.setItem("ree_state_v2", JSON.stringify(appState));
+  syncStudentIdentityUI();
+  updateAllProgressUI();
+}
+
+function saveStudentIdentity() {
+  const name = document.getElementById("global-name").value.trim();
+  const className = document.getElementById("global-class").value.trim();
+  const absen = document.getElementById("global-absen").value.trim();
+  const school = document.getElementById("global-school").value.trim();
+
+  if (!name || !className) {
+    showToast("⚠️ Nama Lengkap dan Kelas wajib diisi!", true);
+    return;
+  }
+
+  appState.student = { name, className, absen, school };
+  saveState();
+  document.getElementById("identity-msg").textContent = "✓ Tersimpan untuk sesi belajar ini!";
+  showToast(`✅ Identitas <strong>${name} (${className})</strong> berhasil disimpan!`);
+}
+
+function syncStudentIdentityUI() {
+  const s = appState.student || { name: "", className: "", absen: "", school: "" };
+  const hasId = Boolean(s.name && s.className);
+
+  // Sinkronkan input beranda
+  const gName = document.getElementById("global-name");
+  if (gName && !gName.value && s.name) gName.value = s.name;
+  const gClass = document.getElementById("global-class");
+  if (gClass && !gClass.value && s.className) gClass.value = s.className;
+  const gAbsen = document.getElementById("global-absen");
+  if (gAbsen && !gAbsen.value && s.absen) gAbsen.value = s.absen;
+  const gSchool = document.getElementById("global-school");
+  if (gSchool && !gSchool.value && s.school) gSchool.value = s.school;
+
+  // Sinkronkan badge beranda & sidebar
+  const badge = document.getElementById("id-saved-badge");
+  if (badge) {
+    badge.textContent = hasId ? `✓ Aktif: ${s.name} (${s.className})` : "Belum Tersimpan";
+    badge.style.background = hasId ? "var(--emerald-light)" : "#e2e8f0";
+    badge.style.color = hasId ? "var(--emerald-dark)" : "#475569";
+  }
+
+  document.getElementById("side-student-name").textContent = hasId ? `👤 ${s.name}` : "👤 Peserta Didik";
+  document.getElementById("side-student-meta").textContent = hasId
+    ? `Kelas ${s.className}${s.absen ? ' • Absen ' + s.absen : ''}${s.school ? ' • ' + s.school : ''}`
+    : "Silakan isi identitas di Beranda";
+  document.getElementById("mobile-student-label").textContent = hasId ? `${s.name} (${s.className})` : "Siswa: Belum Diisi";
+
+  // Autofill form evaluasi & refleksi
+  if (hasId) {
+    if (!document.getElementById("student-name").value) document.getElementById("student-name").value = s.name;
+    if (!document.getElementById("student-class").value) document.getElementById("student-class").value = s.className;
+    if (!document.getElementById("student-absen").value) document.getElementById("student-absen").value = s.absen;
+    if (!document.getElementById("student-school").value) document.getElementById("student-school").value = s.school;
+    if (!document.getElementById("ref-name").value) document.getElementById("ref-name").value = s.name;
+    if (!document.getElementById("ref-class").value) document.getElementById("ref-class").value = s.className;
+  }
+}
+
+/* Deteksi Koneksi Internet */
+function checkOnlineStatus() {
+  const banner = document.getElementById("offline-banner");
+  banner.style.display = navigator.onLine ? "none" : "block";
+}
+window.addEventListener("online", checkOnlineStatus);
+window.addEventListener("offline", checkOnlineStatus);
+checkOnlineStatus();
+
+/* Navigasi Halaman */
+function navigate(sectionId) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(sectionId).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n => {
+    n.classList.toggle("active", n.dataset.target === sectionId);
+  });
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (sectionId === "progress") updateAllProgressUI();
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function markIntroRead() {
+  appState.introRead = true;
+  saveState();
+}
+
+/* ==========================================================================
+   DATA 6 BENTUK ENERGI TERBARUKAN
+   ========================================================================== */
+const ENERGIES = [
+  {
+    id: "surya",
+    icon: "☀️",
+    title: "Energi Surya (Matahari)",
+    short: "Mengubah radiasi cahaya matahari langsung menjadi listrik melalui efek fotovoltaik.",
+    pengertian: "Energi surya adalah energi yang berasal dari pancaran radiasi sinar matahari (foton) yang dapat dikonversi menjadi energi listrik maupun energi termal.",
+    prinsip: "Ketika foton cahaya matahari menumbuk sel surya berbahan semikonduktor (umumnya silikon tipe-p dan tipe-n), elektron terlepas dari atomnya dan menciptakan beda potensial listrik (efek fotovoltaik) sehingga mengalirkan arus listrik searah (DC).",
+    flow: ["Energi Cahaya (Foton)", "Sel Fotovoltaik", "Energi Listrik (DC)", "Inverter (AC)"],
+    komponen: ["Panel Surya (Modul PV)", "Solar Charge Controller", "Baterai Penyimpan", "Inverter (DC ke AC)"],
+    tahapan: [
+      "Foton cahaya matahari diserap oleh lapisan semikonduktor silikon pada panel surya.",
+      "Energi foton mengeksitasi elektron sehingga bergerak bebas menghasilkan arus searah (DC).",
+      "Inverter mengubah arus searah (DC) menjadi arus bolak-balik (AC) sesuai kebutuhan listrik rumah tangga/sekolah."
+    ],
+    contoh: "PLTS Atap gedung sekolah/perkantoran di Indonesia, lampu penerangan jalan umum (PJU) tenaga surya, serta PLTS Terapung Cirata di Jawa Barat.",
+    kelebihan: "Sumber melimpah sepanjang tahun di negara tropis seperti Indonesia, tidak menimbulkan kebisingan, dan perawatan relatif mudah.",
+    keterbatasan: "Produksi listrik bergantung pada cuaca dan intensitas cahaya matahari (tidak menghasilkan listrik di malam hari tanpa baterai).",
+    quiz: {
+      q: "Peristiwa terlepasnya elektron pada bahan semikonduktor silikon akibat tumbukan foton cahaya matahari disebut...",
+      opts: ["Efek Doppler", "Efek Fotovoltaik", "Induksi Elektromagnetik", "Konveksi Termal"],
+      ans: 1,
+      exp: "Efek fotovoltaik adalah fenomena munculnya tegangan dan arus listrik pada material semikonduktor saat terpapar cahaya."
+    }
+  },
+  {
+    id: "angin",
+    icon: "💨",
+    title: "Energi Angin",
+    short: "Memanfaatkan energi kinetik massa udara bergerak untuk memutar sudu turbin.",
+    pengertian: "Energi angin adalah energi yang dihasilkan oleh pergerakan massa udara akibat perbedaan tekanan dan pemanasan atmosfer bumi oleh matahari.",
+    prinsip: "Aliran angin mendorong sudu (baling-baling) turbin yang dirancang aerodinamis (prinsip gaya angkat/lift) sehingga poros rotor berputar dan menggerakkan generator untuk menghasilkan listrik.",
+    flow: ["Energi Kinetik Angin", "Energi Mekanik Rotor", "Generator (Induksi)", "Energi Listrik"],
+    komponen: ["Sudu Turbin (Blades)", "Rotor & Hub", "Gearbox (Peningkat Putaran)", "Generator & Menara (Tower)"],
+    tahapan: [
+      "Angin berembus melewati sudu turbin dan menimbulkan perbedaan tekanan udara yang memutar rotor.",
+      "Putaran poros lambat diteruskan ke gearbox untuk meningkatkan kecepatan rotasi.",
+      "Poros berkecepatan tinggi memutar kumparan/magnet di dalam generator sehingga timbul GGL induksi."
+    ],
+    contoh: "PLTB Sidrap dan PLTB Tolo di Sulawesi Selatan, serta kincir angin pemompa air di wilayah pesisir.",
+    kelebihan: "Tidak menghasilkan emisi gas buang dan lahan di bawah turbin masih dapat dimanfaatkan untuk pertanian atau peternakan.",
+    keterbatasan: "Kecepatan angin berfluktuasi sehingga membutuhkan lokasi dengan kecepatan angin stabil serta menimbulkan suara mekanis.",
+    quiz: {
+      q: "Urutan perubahan energi utama pada Pembangkit Listrik Tenaga Bayu (PLTB) adalah...",
+      opts: ["Kinetik → Mekanik → Listrik", "Potensial → Kimia → Listrik", "Termal → Kinetik → Listrik", "Cahaya → Mekanik → Listrik"],
+      ans: 0,
+      exp: "Energi kinetik udara bergerak diubah menjadi energi mekanik putaran rotor, lalu diubah generator menjadi energi listrik."
+    }
+  },
+  {
+    id: "air",
+    icon: "💧",
+    title: "Energi Air (Hidro)",
+    short: "Mengonversi energi potensial gravitasi air pada ketinggian tertentu menjadi listrik.",
+    pengertian: "Energi air (hidro) adalah energi yang diperoleh dari aliran atau jatuhan air yang memiliki massa dan ketinggian tertentu.",
+    prinsip: "Air yang ditampung pada bendungan memiliki energi potensial gravitasi (Ep = m · g · h). Saat dialirkan melalui pipa pesat, energi potensial berubah menjadi energi kinetik yang menghantam sudu turbin.",
+    flow: ["Energi Potensial Air", "Energi Kinetik Aliran", "Energi Mekanik Turbin", "Energi Listrik"],
+    komponen: ["Bendungan (Dam)", "Pipa Pesat (Penstock)", "Turbin Air", "Generator & Transformator"],
+    tahapan: [
+      "Bendungan menahan aliran sungai untuk menciptakan perbedaan ketinggian (head) dan menyimpan energi potensial.",
+      "Air dialirkan turun melalui pipa pesat (penstock) sehingga tekanannya tinggi.",
+      "Semburan air memutar turbin air yang terhubung langsung dengan generator listrik."
+    ],
+    contoh: "PLTA Sigura-gura (Sumatera Utara), PLTA Jatiluhur (Jawa Barat), dan Pembangkit Listrik Tenaga Mikrohidro (PLTMH) di pedesaan.",
+    kelebihan: "Efisiensi konversi energi sangat tinggi (bisa mencapai >85%) dan pasokan listrik stabil.",
+    keterbatasan: "Pembangunan bendungan besar memerlukan biaya investasi tinggi dan dapat mengubah ekosistem sungai.",
+    quiz: {
+      q: "Komponen PLTA yang berfungsi mengarahkan dan memperbesar tekanan aliran air dari waduk menuju turbin adalah...",
+      opts: ["Inverter", "Pipa Pesat (Penstock)", "Kondensor", "Transformator"],
+      ans: 1,
+      exp: "Pipa pesat (penstock) mengalirkan air bertekanan dari ketinggian waduk langsung ke sudu turbin."
+    }
+  },
+  {
+    id: "geotermal",
+    icon: "🌋",
+    title: "Energi Panas Bumi (Geotermal)",
+    short: "Memanfaatkan energi termal alami dari batuan dan fluida panas di dalam kerak bumi.",
+    pengertian: "Energi panas bumi adalah energi panas (termal) yang tersimpan di dalam lapisan kerak bumi yang berasal dari peluruhan radioaktif alami dan panas inti bumi.",
+    prinsip: "Air hujan yang meresap ke dalam tanah terpanaskan oleh batuan magma membentuk reservoir uap/air panas bertekanan tinggi. Uap ini dialirkan melalui sumur produksi untuk memutar turbin.",
+    flow: ["Energi Panas Bumi", "Energi Kinetik Uap", "Energi Mekanik Turbin", "Energi Listrik"],
+    komponen: ["Sumur Produksi", "Separator (Pemisah Uap-Air)", "Turbin Uap & Generator", "Kondensor & Sumur Injeksi"],
+    tahapan: [
+      "Uap panas bertekanan tinggi diekstraksi dari reservoir bawah tanah melalui sumur produksi.",
+      "Separator memisahkan uap kering dari cairan agar tidak merusak sudu turbin.",
+      "Uap memutar turbin dan generator, lalu uap bekas didinginkan di kondensor dan diinjeksikan kembali ke dalam bumi."
+    ],
+    contoh: "PLTP Kamojang dan PLTP Wayang Windu (Jawa Barat), serta PLTP Sarulla (Sumatera Utara).",
+    kelebihan: "Beroperasi terus-menerus 24 jam tanpa terpengaruh cuaca (beban dasar/baseload) dan jejak karbon rendah.",
+    keterbatasan: "Hanya dapat dibangun di wilayah yang memiliki aktivitas tektonik/vulkanik (jalur cincin api).",
+    quiz: {
+      q: "Mengapa PLTP (Panas Bumi) sangat cocok dijadikan pembangkit listrik beban dasar (baseload) dibanding PLTS?",
+      opts: ["Biaya pengeborannya paling murah", "Dapat beroperasi 24 jam tanpa bergantung cuaca", "Tidak memerlukan turbin maupun generator", "Dapat dibangun di semua dataran rendah"],
+      ans: 1,
+      exp: "Panas dari dalam bumi tersedia secara konstan sepanjang hari dan musim, tidak terpengaruh siang/malam maupun cuaca."
+    }
+  },
+  {
+    id: "bioenergi",
+    icon: "🌿",
+    title: "Energi Bioenergi",
+    short: "Mengolah bahan organik (biomassa, biogas, biofuel) menjadi panas dan listrik.",
+    pengertian: "Bioenergi adalah energi yang bersumber dari materi organik (biomassa) seperti limbah pertanian, kotoran ternak, sampah organik, dan tanaman penghasil minyak.",
+    prinsip: "Energi kimia yang tersimpan dalam ikatan molekul organik (hasil fotosintesis) dilepaskan melalui pembakaran langsung, fermentasi anaerob (biogas), atau proses kimia (biodiesel/bioetanol).",
+    flow: ["Energi Kimia Biomassa", "Energi Panas / Gas Metana", "Energi Mekanik", "Energi Listrik"],
+    komponen: ["Digester Anaerob (Biogas)", "Boiler / Ruang Bakar", "Turbin Uap / Mesin Gas", "Generator"],
+    tahapan: [
+      "Limbah organik dimasukkan ke dalam reaktor kedap udara (digester) untuk diuraikan bakteri menghasilkan gas metana (CH₄).",
+      "Gas metana dibakar untuk menghasilkan panas atau menggerakkan mesin pembakaran dalam.",
+      "Energi mekanik mesin memutar generator untuk membangkitkan listrik."
+    ],
+    contoh: "Pemanfaatan limbah kelapa sawit (cangkang & POME) untuk PLTBiomassa di Sumatera, serta reaktor biogas rumah tangga dari limbah ternak.",
+    kelebihan: "Mengurangi tumpukan limbah organik dan emisi gas metana liar ke atmosfer.",
+    keterbatasan: "Memerlukan pasokan bahan baku organik yang kontinu serta pengelolaan pembakaran agar tidak menimbulkan asap.",
+    quiz: {
+      q: "Gas utama yang dihasilkan dari penguraian limbah organik secara anaerob dalam reaktor biogas adalah...",
+      opts: ["Oksigen (O2)", "Metana (CH4)", "Helium (He)", "Nitrogen (N2)"],
+      ans: 1,
+      exp: "Bakteri metanogen menguraikan limbah organik tanpa oksigen dan menghasilkan gas metana (CH4) yang mudah terbakar."
+    }
+  },
+  {
+    id: "laut",
+    icon: "🌊",
+    title: "Energi Laut",
+    short: "Memanfaatkan gelombang, pasang surut, dan arus laut untuk membangkitkan listrik.",
+    pengertian: "Energi laut adalah energi terbarukan yang bersumber dari dinamika perairan laut, meliputi gelombang permukaan, pasang surut akibat gravitasi bulan-matahari, dan arus laut.",
+    prinsip: "Gerakan naik-turun gelombang atau aliran arus laut dimanfaatkan untuk menekan kolom udara atau memutar turbin bawah laut yang terhubung dengan generator.",
+    flow: ["Energi Kinetik/Potensial Laut", "Energi Mekanik Turbin", "Generator", "Energi Listrik"],
+    komponen: ["Pelampung / Kolom Osilasi Air", "Turbin Bawah Laut", "Generator Kedap Air", "Kabel Bawah Laut"],
+    tahapan: [
+      "Gelombang laut atau arus selat mendorong perangkat penangkap energi (seperti pelampung atau turbin arus).",
+      "Gerakan mekanis diteruskan ke sistem hidrolik atau langsung memutar turbin.",
+      "Generator menghasilkan listrik yang disalurkan melalui kabel bawah laut ke daratan."
+    ],
+    contoh: "Pembangkit listrik pasang surut Sihwa Lake (Korea Selatan) dan riset turbin arus laut di selat-selat Indonesia.",
+    kelebihan: "Densitas air laut ~800 kali lebih rapat daripada udara sehingga arus lambat pun menyimpan energi kinetik besar.",
+    keterbatasan: "Korosi air laut yang tinggi, biaya instalasi dan perawatan bawah laut mahal, serta tantangan cuaca badai.",
+    quiz: {
+      q: "Fenomena pasang surut air laut yang dimanfaatkan sebagai sumber energi terutama dipengaruhi oleh...",
+      opts: ["Gaya gravitasi Bulan dan Matahari", "Aktivitas magma dasar laut", "Kadar garam air laut", "Penguapan air permukaan"],
+      ans: 0,
+      exp: "Pasang surut terjadi akibat interaksi gaya tarik gravitasi antara Bumi, Bulan, dan Matahari."
+    }
+  }
+];
+
+function renderEnergyCards() {
+  const grid = document.getElementById("energy-cards-grid");
+  grid.innerHTML = ENERGIES.map(e => {
+    const visited = appState.visitedEnergies.includes(e.id);
+    return `
+      <div class="energy-card ${visited ? 'visited' : ''}" onclick="openEnergyModal('${e.id}')">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="energy-icon">${e.icon}</span>
+            <span class="badge" style="${visited ? '' : 'background:#f1f5f9;color:#64748b;'}">
+              ${visited ? '✓ Sudah Dipelajari' : 'Belum Dibuka'}
+            </span>
+          </div>
+          <h3 style="margin-bottom:8px;color:var(--navy);">${e.title}</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);line-height:1.5;">${e.short}</p>
+        </div>
+        <button class="btn btn-outline" style="margin-top:16px;width:100%;">Pelajari Detail →</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function openEnergyModal(id) {
+  const e = ENERGIES.find(item => item.id === id);
+  if (!e) return;
+
+  if (!appState.visitedEnergies.includes(id)) {
+    appState.visitedEnergies.push(id);
+    saveState();
+    renderEnergyCards();
+  }
+
+  const flowHtml = e.flow.map((step, i) => `
+    <span class="flow-node ${i === e.flow.length - 1 ? 'highlight' : ''}">${step}</span>
+    ${i < e.flow.length - 1 ? '<span class="flow-arrow">→</span>' : ''}
+  `).join("");
+
+  const modalBody = document.getElementById("modal-body");
+  modalBody.innerHTML = `
+    <span class="badge">${e.icon} EKSPLORASI ENERGI TERBARUKAN</span>
+    <h2 style="color:var(--navy);margin-bottom:10px;">${e.title}</h2>
+    <p style="line-height:1.6;margin-bottom:12px;">${e.pengertian}</p>
+
+    <h4 style="margin-top:14px;color:var(--navy);">🔄 Diagram Perubahan Energi</h4>
+    <div class="energy-flow">${flowHtml}</div>
+
+    <h4 style="margin-top:14px;color:var(--navy);">⚙️ Prinsip Kerja Fisika</h4>
+    <p style="line-height:1.6;margin-top:6px;">${e.prinsip}</p>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid var(--border);">
+        <h4>🧩 Komponen Utama</h4>
+        <ul style="padding-left:18px;margin-top:8px;line-height:1.6;font-size:0.92rem;">
+          ${e.komponen.map(c => `<li>${c}</li>`).join("")}
+        </ul>
+      </div>
+      <div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid var(--border);">
+        <h4>⚡ Tahapan Pembangkitan Listrik</h4>
+        <ol style="padding-left:18px;margin-top:8px;line-height:1.6;font-size:0.92rem;">
+          ${e.tahapan.map(t => `<li>${t}</li>`).join("")}
+        </ol>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;background:#eff6ff;padding:14px;border-radius:12px;">
+      <strong>🌏 Penerapan di Indonesia & Dunia:</strong>
+      <p style="margin-top:4px;font-size:0.93rem;">${e.contoh}</p>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="feedback-box feedback-ok" style="margin-top:0;">
+        <strong>✅ Kelebihan:</strong><br>${e.kelebihan}
+      </div>
+      <div class="feedback-box feedback-err" style="margin-top:0;">
+        <strong>⚠️ Keterbatasan:</strong><br>${e.keterbatasan}
+      </div>
+    </div>
+
+    <div style="margin-top:18px;padding:16px;border:2px solid var(--navy);border-radius:12px;">
+      <h4>❓ Uji Pemahaman Singkat</h4>
+      <p style="margin:8px 0 12px;font-weight:600;">${e.quiz.q}</p>
+      ${e.quiz.opts.map((opt, idx) => `
+        <button class="option-btn" onclick="checkModalQuiz(this, ${idx}, ${e.quiz.ans}, '${e.quiz.exp.replace(/'/g, "\\'")}')">${opt}</button>
+      `).join("")}
+      <div id="modal-quiz-fb"></div>
+    </div>
+  `;
+  document.getElementById("app-modal").classList.add("open");
+}
+
+function checkModalQuiz(btn, selected, correct, exp) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll(".option-btn").forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add("correct");
+    else if (i === selected) b.classList.add("wrong");
+  });
+  const fb = document.getElementById("modal-quiz-fb");
+  fb.innerHTML = `<div class="feedback-box ${selected === correct ? 'feedback-ok' : 'feedback-err'}">
+    <strong>${selected === correct ? 'Benar!' : 'Kurang Tepat.'}</strong> ${exp}
+  </div>`;
+}
+
+function openGuideModal() {
+  document.getElementById("modal-body").innerHTML = `
+    <span class="badge">PANDUAN PENGGUNAAN</span>
+    <h2 style="margin-bottom:12px;">Cara Menggunakan Renewable Energy Explorer</h2>
+    <ol style="padding-left:20px;line-height:1.8;">
+      <li><strong>Isi Identitas Siswa:</strong> Lengkapi Nama, Kelas, Absen, dan Sekolah pada Kartu Identitas di halaman Beranda.</li>
+      <li><strong>Mengenal Energi Terbarukan:</strong> Pelajari konsep dasar dan perbandingan energi terbarukan vs energi fosil.</li>
+      <li><strong>Jelajahi 6 Energi:</strong> Klik keenam kartu energi untuk membuka penjelasan lengkap, diagram, dan kuis mini.</li>
+      <li><strong>Simulasi Perubahan Energi:</strong> Gunakan tombol <em>START</em>, <em>PAUSE</em>, dan <em>RESET</em> untuk mengamati konversi energi secara visual.</li>
+      <li><strong>Energy Challenge:</strong> Mainkan 5 mini-game dengan pengaturan batas waktu untuk mengumpulkan poin.</li>
+      <li><strong>Tantangan Berpikir Kritis:</strong> Analisis studi kasus nyata dan cocokkan jawabanmu dengan kunci analisis Fisika.</li>
+      <li><strong>Evaluasi & Refleksi:</strong> Kerjakan 15 soal evaluasi dan kirim refleksi agar tercatat otomatis pada dashboard guru.</li>
+    </ol>
+  `;
+  document.getElementById("app-modal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("app-modal").classList.remove("open");
+}
+
+/* ==========================================================================
+   SIMULASI PERUBAHAN ENERGI (INTERAKTIF SVG)
+   ========================================================================== */
+const SIM_DATA = {
+  surya: {
+    flow: ["☀️ Energi Cahaya (Foton)", "🔋 Sel Fotovoltaik", "⚡ Energi Listrik (DC/AC)"],
+    caption: "Foton cahaya matahari menumbuk sel silikon, melepaskan elektron sehingga arus listrik mengalir menyalakan lampu.",
+    svg: `
+      <circle cx="90" cy="60" r="30" fill="#f59e0b"/>
+      <line class="anim-flow" x1="125" y1="80" x2="230" y2="120" stroke="#fbbf24" stroke-width="5" stroke-dasharray="10,6"/>
+      <line class="anim-flow" x1="115" y1="95" x2="220" y2="140" stroke="#fbbf24" stroke-width="5" stroke-dasharray="10,6"/>
+      <polygon points="220,100 330,100 350,165 200,165" fill="#2563eb" stroke="#93c5fd" stroke-width="3"/>
+      <text x="275" y="138" fill="#fff" font-size="13" text-anchor="middle" font-weight="bold">PANEL SURYA</text>
+      <line class="anim-flow" x1="340" y1="135" x2="520" y2="135" stroke="#10b981" stroke-width="6" stroke-dasharray="12,8"/>
+      <circle cx="560" cy="135" r="28" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+      <circle class="anim-flow" cx="560" cy="135" r="18" fill="#fbbf24"/>
+      <text x="560" y="185" fill="#fff" font-size="13" text-anchor="middle">Beban Listrik</text>
+    `
+  },
+  angin: {
+    flow: ["💨 Energi Kinetik Angin", "⚙️ Energi Mekanik Rotor", "⚡ Energi Listrik Generator"],
+    caption: "Aliran angin memutar sudu turbin (energi mekanik) yang terhubung ke generator untuk menghasilkan listrik.",
+    svg: `
+      <path class="anim-flow" d="M40,90 L160,90 M30,120 L150,120 M45,150 L165,150" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <rect x="276" y="110" width="8" height="100" fill="#cbd5e1"/>
+      <g transform="translate(280,110)">
+        <g class="anim-spin">
+          <polygon points="0,0 -6,-55 6,-55" fill="#10b981"/>
+          <polygon points="0,0 48,28 42,36" fill="#10b981"/>
+          <polygon points="0,0 -48,28 -42,36" fill="#10b981"/>
+        </g>
+        <circle cx="0" cy="0" r="8" fill="#f59e0b"/>
+      </g>
+      <line class="anim-flow" x1="288" y1="115" x2="510" y2="115" stroke="#10b981" stroke-width="6" stroke-dasharray="10,6"/>
+      <rect x="510" y="90" width="90" height="50" rx="8" fill="#2563eb"/>
+      <text x="555" y="120" fill="#fff" font-size="13" text-anchor="middle" font-weight="bold">GENERATOR</text>
+    `
+  },
+  air: {
+    flow: ["💧 Energi Potensial Air", "🌊 Energi Kinetik Pipa Pesat", "⚙️ Energi Mekanik Turbin", "⚡ Energi Listrik"],
+    caption: "Air dari bendungan tinggi mengalir deras melalui pipa pesat memutar turbin air dan generator.",
+    svg: `
+      <rect x="40" y="50" width="130" height="150" fill="#0284c7" rx="6"/>
+      <text x="105" y="115" fill="#fff" font-size="13" text-anchor="middle" font-weight="bold">WADUK (Ep)</text>
+      <line x1="170" y1="150" x2="310" y2="185" stroke="#94a3b8" stroke-width="18"/>
+      <line class="anim-flow" x1="170" y1="150" x2="310" y2="185" stroke="#38bdf8" stroke-width="8" stroke-dasharray="10,6"/>
+      <g transform="translate(340,185)">
+        <circle class="anim-spin" cx="0" cy="0" r="26" fill="none" stroke="#10b981" stroke-width="8" stroke-dasharray="12,6"/>
+      </g>
+      <line class="anim-flow" x1="370" y1="185" x2="510" y2="185" stroke="#f59e0b" stroke-width="6" stroke-dasharray="10,6"/>
+      <rect x="510" y="155" width="100" height="55" rx="8" fill="#10b981"/>
+      <text x="560" y="187" fill="#0f172a" font-size="13" text-anchor="middle" font-weight="bold">LISTRIK AC</text>
+    `
+  },
+  geotermal: {
+    flow: ["🌋 Energi Panas Bumi", "♨️ Energi Kinetik Uap", "⚙️ Energi Mekanik Turbin", "⚡ Energi Listrik"],
+    caption: "Uap panas bertekanan dari dalam reservoir bumi naik melalui sumur produksi untuk memutar turbin uap.",
+    svg: `
+      <rect x="50" y="155" width="160" height="55" rx="8" fill="#dc2626"/>
+      <text x="130" y="187" fill="#fff" font-size="13" text-anchor="middle" font-weight="bold">RESERVOIR PANAS</text>
+      <path class="anim-flow" d="M130,150 Q115,115 130,85 T130,45" stroke="#f8fafc" stroke-width="6" fill="none"/>
+      <line class="anim-flow" x1="135" y1="75" x2="310" y2="75" stroke="#f8fafc" stroke-width="6" stroke-dasharray="8,6"/>
+      <g transform="translate(340,75)">
+        <circle class="anim-spin" cx="0" cy="0" r="25" fill="none" stroke="#f59e0b" stroke-width="8" stroke-dasharray="10,6"/>
+      </g>
+      <line class="anim-flow" x1="370" y1="75" x2="510" y2="75" stroke="#10b981" stroke-width="6"/>
+      <rect x="510" y="50" width="100" height="50" rx="8" fill="#10b981"/>
+      <text x="560" y="80" fill="#0f172a" font-size="13" text-anchor="middle" font-weight="bold">PLTP LISTRIK</text>
+    `
+  },
+  biogas: {
+    flow: ["🌿 Energi Kimia Limbah", "🔥 Energi Panas Metana", "⚙️ Energi Mekanik", "⚡ Energi Listrik"],
+    caption: "Fermentasi limbah organik menghasilkan gas metana (CH4) yang dibakar menggerakkan mesin generator.",
+    svg: `
+      <ellipse cx="120" cy="140" rx="65" ry="45" fill="#059669"/>
+      <text x="120" y="145" fill="#fff" font-size="13" text-anchor="middle" font-weight="bold">DIGESTER CH4</text>
+      <line class="anim-flow" x1="185" y1="140" x2="320" y2="140" stroke="#fbbf24" stroke-width="6" stroke-dasharray="10,6"/>
+      <rect x="320" y="110" width="100" height="60" rx="8" fill="#ea580c"/>
+      <text x="370" y="145" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">MESIN GAS</text>
+      <line class="anim-flow" x1="420" y1="140" x2="520" y2="140" stroke="#10b981" stroke-width="6"/>
+      <rect x="520" y="115" width="95" height="50" rx="8" fill="#2563eb"/>
+      <text x="567" y="145" fill="#fff" font-size="13" text-anchor="middle" font-weight="bold">LISTRIK</text>
+    `
+  },
+  laut: {
+    flow: ["🌊 Energi Kinetik Arus/Gelombang", "⚙️ Energi Mekanik Turbin", "⚡ Energi Listrik"],
+    caption: "Arus dan gelombang laut menggerakkan turbin bawah air untuk memutar generator kedap air.",
+    svg: `
+      <path class="anim-flow" d="M30,120 Q90,90 150,120 T270,120" stroke="#38bdf8" stroke-width="6" fill="none"/>
+      <path class="anim-flow" d="M30,150 Q90,120 150,150 T270,150" stroke="#0284c7" stroke-width="6" fill="none"/>
+      <g transform="translate(330,135)">
+        <circle class="anim-spin" cx="0" cy="0" r="28" fill="none" stroke="#10b981" stroke-width="8" stroke-dasharray="14,6"/>
+      </g>
+      <line class="anim-flow" x1="365" y1="135" x2="510" y2="135" stroke="#f59e0b" stroke-width="6" stroke-dasharray="10,6"/>
+      <rect x="510" y="110" width="105" height="50" rx="8" fill="#10b981"/>
+      <text x="562" y="140" fill="#0f172a" font-size="13" text-anchor="middle" font-weight="bold">LISTRIK LAUT</text>
+    `
+  }
+};
+
+function selectSim(key, btn) {
+  document.querySelectorAll("#sim-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const d = SIM_DATA[key];
+  document.getElementById("sim-flow-display").innerHTML = d.flow.map((f, i) =>
+    `<span class="flow-node ${i === d.flow.length - 1 ? 'highlight' : ''}">${f}</span>${i < d.flow.length - 1 ? '<span class="flow-arrow">→</span>' : ''}`
+  ).join("");
+  document.getElementById("sim-svg").innerHTML = d.svg;
+  document.getElementById("sim-caption").textContent = d.caption;
+  controlSim("reset");
+
+  if (!appState.simVisited.includes(key)) {
+    appState.simVisited.push(key);
+    saveState();
+  }
+}
+
+function controlSim(action) {
+  const stage = document.getElementById("sim-stage");
+  if (action === "start") {
+    stage.classList.add("sim-running");
+  } else if (action === "pause") {
+    stage.classList.remove("sim-running");
+  } else if (action === "reset") {
+    stage.classList.remove("sim-running");
+    const svg = document.getElementById("sim-svg");
+    svg.innerHTML = svg.innerHTML;
+  }
+}
+
+/* ==========================================================================
+   5 MINI-GAME EDUKASI (ENERGY CHALLENGE)
+   ========================================================================== */
+let gameTimerInterval = null;
+let currentGameId = 1;
+let currentGameScore = 0;
+
+function startGameTimer() {
+  clearInterval(gameTimerInterval);
+  let timeLeft = parseInt(document.getElementById("game-timer-select").value, 10);
+  document.getElementById("game-timer-display").textContent = timeLeft;
+  gameTimerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById("game-timer-display").textContent = timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(gameTimerInterval);
+      document.getElementById("game-arena").innerHTML = `
+        <div class="feedback-box feedback-err">
+          <h4>⏰ Waktu Habis!</h4>
+          <p>Skor yang kamu kumpulkan pada sesi ini: <strong>${currentGameScore}</strong>. Klik tombol di bawah untuk mencoba lagi.</p>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="loadGame(${currentGameId})">Mainkan Ulang</button>
+        </div>
+      `;
+    }
+  }, 1000);
+}
+
+function completeGame(gameId, scoreEarned) {
+  clearInterval(gameTimerInterval);
+  appState.completedGames[gameId] = true;
+  if (scoreEarned > (appState.gameScores[gameId] || 0)) {
+    appState.gameScores[gameId] = scoreEarned;
+  }
+  saveState();
+}
+
+function loadGame(id, btn) {
+  if (btn) {
+    document.querySelectorAll("#games .tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  currentGameId = id;
+  currentGameScore = 0;
+  document.getElementById("game-score-display").textContent = "0";
+  startGameTimer();
+
+  const arena = document.getElementById("game-arena");
+
+  if (id === 1) {
+    arena.innerHTML = `
+      <h3>Game 1: Tebak Sumber Energi dari Visual</h3>
+      <p style="margin:8px 0 14px;color:var(--text-muted);">Perhatikan ilustrasi pembangkit berikut dan tentukan sumber energi utamanya!</p>
+      <div style="background:var(--navy);padding:16px;border-radius:12px;text-align:center;margin-bottom:14px;">
+        <svg viewBox="0 0 240 120" width="220">
+          <polygon points="40,105 90,25 140,105" fill="#475569"/>
+          <path d="M88,20 Q80,5 95,0" stroke="#fff" stroke-width="3" fill="none"/>
+          <rect x="155" y="45" width="55" height="60" fill="#10b981" rx="6"/>
+          <text x="182" y="80" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">TURBIN UAP</text>
+        </svg>
+      </div>
+      <button class="option-btn" onclick="checkGame1(this, false)">A. Energi Angin (PLTB)</button>
+      <button class="option-btn" onclick="checkGame1(this, true)">B. Energi Panas Bumi (PLTP)</button>
+      <button class="option-btn" onclick="checkGame1(this, false)">C. Energi Surya (PLTS)</button>
+      <div id="g1-fb"></div>
+    `;
+  } else if (id === 2) {
+    arena.innerHTML = `
+      <h3>Game 2: Pasangkan Teknologi dengan Sumber Energinya</h3>
+      <p style="margin:8px 0 14px;color:var(--text-muted);">Pilih pasangan sumber energi yang tepat untuk setiap perangkat teknologi berikut:</p>
+      <div class="grid-3">
+        <div>
+          <label><strong>1. Sel Fotovoltaik Silikon</strong></label>
+          <select id="g2-s1">
+            <option value="">-- Pilih --</option>
+            <option value="surya">Radiasi Matahari</option>
+            <option value="biogas">Gas Metana</option>
+            <option value="air">Aliran Sungai</option>
+          </select>
+        </div>
+        <div>
+          <label><strong>2. Digester Anaerob</strong></label>
+          <select id="g2-s2">
+            <option value="">-- Pilih --</option>
+            <option value="surya">Radiasi Matahari</option>
+            <option value="biogas">Limbah Organik (Biogas)</option>
+            <option value="air">Aliran Sungai</option>
+          </select>
+        </div>
+        <div>
+          <label><strong>3. Pipa Pesat (Penstock)</strong></label>
+          <select id="g2-s3">
+            <option value="">-- Pilih --</option>
+            <option value="surya">Radiasi Matahari</option>
+            <option value="biogas">Gas Metana</option>
+            <option value="air">Energi Potensial Air</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="checkGame2()">Periksa Pasangan</button>
+      <div id="g2-fb"></div>
+    `;
+  } else if (id === 3) {
+    arena.innerHTML = `
+      <h3>Game 3: Susun Urutan Perubahan Energi pada PLTA</h3>
+      <p style="margin:8px 0 14px;color:var(--text-muted);">Klik tombol tahapan di bawah ini secara berurutan dari awal hingga menjadi listrik:</p>
+      <div id="g3-selected" class="energy-flow" style="min-height:54px;"><em>Klik tahapan di bawah...</em></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;">
+        <button class="btn btn-outline" onclick="pickG3('Energi Mekanik Turbin')">Energi Mekanik Turbin</button>
+        <button class="btn btn-outline" onclick="pickG3('Energi Potensial Air Waduk')">Energi Potensial Air Waduk</button>
+        <button class="btn btn-outline" onclick="pickG3('Energi Listrik Generator')">Energi Listrik Generator</button>
+        <button class="btn btn-outline" onclick="pickG3('Energi Kinetik Air Pipa Pesat')">Energi Kinetik Air Pipa Pesat</button>
+      </div>
+      <button class="btn btn-sun" onclick="resetG3()">Reset Urutan</button>
+      <div id="g3-fb"></div>
+    `;
+    window.g3Arr = [];
+  } else if (id === 4) {
+    arena.innerHTML = `
+      <h3>Game 4: Benar atau Salah?</h3>
+      <div class="card" style="background:#f8fafc;">
+        <p style="font-size:1.05rem;font-weight:600;">Pernyataan: "Panel surya tetap menghasilkan daya listrik puncak pada malam hari karena menyimpan panas atmosfer."</p>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-outline" onclick="checkGame4(false)">⭕ BENAR</button>
+        <button class="btn btn-primary" onclick="checkGame4(true)">❌ SALAH</button>
+      </div>
+      <div id="g4-fb"></div>
+    `;
+  } else if (id === 5) {
+    arena.innerHTML = `
+      <h3>Game 5: Misi Penyelamatan Bumi 🌍</h3>
+      <div class="card" style="background:#f0fdf4;border-color:var(--emerald);">
+        <p><strong>Misi Wilayah Pulau Kecil:</strong> Sebuah pulau terpencil memiliki intensitas penyinaran matahari tinggi sepanjang tahun dan dikelilingi perairan, namun tidak memiliki gunung berapi maupun sungai besar. Solusi energi bersih apa yang paling tepat?</p>
+      </div>
+      <button class="option-btn" onclick="checkGame5(this, false)">A. Membangun PLTP (Panas Bumi) skala besar</button>
+      <button class="option-btn" onclick="checkGame5(this, true)">B. Membangun PLTS (Panel Surya) terintegrasi baterai penyimpanan</button>
+      <button class="option-btn" onclick="checkGame5(this, false)">C. Membangun PLTA bendungan sungai raksasa</button>
+      <div id="g5-fb"></div>
+    `;
+  }
+}
+
+function checkGame1(btn, isCorrect) {
+  btn.classList.add(isCorrect ? "correct" : "wrong");
+  if (isCorrect) {
+    currentGameScore = 100;
+    document.getElementById("game-score-display").textContent = currentGameScore;
+    completeGame(1, 100);
+  }
+  document.getElementById("g1-fb").innerHTML = `<div class="feedback-box ${isCorrect ? 'feedback-ok' : 'feedback-err'}">
+    ${isCorrect ? '🎉 Tepat! Gambar menunjukkan reservoir panas bumi vulkanik dan turbin uap (PLTP). +100 Poin!' : '❌ Kurang tepat. Perhatikan kepulan uap panas dari dalam gunung/kerak bumi (PLTP).'}
+  </div>`;
+}
+
+function checkGame2() {
+  const s1 = document.getElementById("g2-s1").value;
+  const s2 = document.getElementById("g2-s2").value;
+  const s3 = document.getElementById("g2-s3").value;
+  let score = 0;
+  if (s1 === "surya") score += 35;
+  if (s2 === "biogas") score += 35;
+  if (s3 === "air") score += 30;
+  currentGameScore = score;
+  document.getElementById("game-score-display").textContent = score;
+  if (score === 100) completeGame(2, 100);
+  document.getElementById("g2-fb").innerHTML = `<div class="feedback-box ${score === 100 ? 'feedback-ok' : 'feedback-err'}">
+    Skor Pasangan: <strong>${score}/100</strong>. ${score === 100 ? '🎉 Semua teknologi terpasang dengan sumber energi yang akurat!' : 'Periksa kembali kecocokan setiap komponen.'}
+  </div>`;
+}
+
+function pickG3(item) {
+  if (window.g3Arr.includes(item)) return;
+  window.g3Arr.push(item);
+  document.getElementById("g3-selected").innerHTML = window.g3Arr.map((x, i) =>
+    `<span class="flow-node">${i+1}. ${x}</span>`
+  ).join('<span class="flow-arrow">→</span>');
+
+  if (window.g3Arr.length === 4) {
+    const correctOrder = [
+      "Energi Potensial Air Waduk",
+      "Energi Kinetik Air Pipa Pesat",
+      "Energi Mekanik Turbin",
+      "Energi Listrik Generator"
+    ];
+    const ok = JSON.stringify(window.g3Arr) === JSON.stringify(correctOrder);
+    if (ok) {
+      currentGameScore = 100;
+      document.getElementById("game-score-display").textContent = 100;
+      completeGame(3, 100);
+    }
+    document.getElementById("g3-fb").innerHTML = `<div class="feedback-box ${ok ? 'feedback-ok' : 'feedback-err'}">
+      ${ok ? '🎉 Urutan konversi energi PLTA 100% benar! +100 Poin!' : '❌ Urutan belum tepat. Ingat: Potensial (ketinggian) → Kinetik (aliran) → Mekanik (turbin) → Listrik.'}
+    </div>`;
+  }
+}
+function resetG3() {
+  window.g3Arr = [];
+  document.getElementById("g3-selected").innerHTML = "<em>Klik tahapan di bawah...</em>";
+  document.getElementById("g3-fb").innerHTML = "";
+}
+
+function checkGame4(isCorrect) {
+  if (isCorrect) {
+    currentGameScore = 100;
+    document.getElementById("game-score-display").textContent = 100;
+    completeGame(4, 100);
+  }
+  document.getElementById("g4-fb").innerHTML = `<div class="feedback-box ${isCorrect ? 'feedback-ok' : 'feedback-err'}">
+    ${isCorrect ? '🎉 Benar! Pernyataan tersebut SALAH karena sel surya bekerja berdasarkan efek fotovoltaik yang membutuhkan foton cahaya, bukan panas. +100 Poin!' : '❌ Kurang tepat. Panel surya membutuhkan foton cahaya matahari, sehingga tidak memproduksi listrik di malam hari tanpa baterai.'}
+  </div>`;
+}
+
+function checkGame5(btn, isCorrect) {
+  btn.classList.add(isCorrect ? "correct" : "wrong");
+  if (isCorrect) {
+    currentGameScore = 100;
+    document.getElementById("game-score-display").textContent = 100;
+    completeGame(5, 100);
+  }
+  document.getElementById("g5-fb").innerHTML = `<div class="feedback-box ${isCorrect ? 'feedback-ok' : 'feedback-err'}">
+    ${isCorrect ? '🎉 Misi Berhasil! Kondisi geografis tropis pulau kecil sangat ideal untuk PLTS dengan penyimpanan baterai. +100 Poin!' : '❌ Tidak sesuai kondisi geografis pulau karena tidak ada sumber vulkanik maupun sungai besar.'}
+  </div>`;
+}
+
+/* ==========================================================================
+   5 STUDI KASUS BERPIKIR KRITIS (C3 & C4)
+   ========================================================================== */
+const CRITICAL_CASES = [
+  {
+    title: "Kasus 1: Pemanfaatan Energi Surya pada Atap Sekolah di Batam",
+    scenario: "Sebuah SMA di Batam yang berada di wilayah beriklim tropis berencana memasang panel surya di atap gedung untuk menyuplai listrik ruang laboratorium pada siang hari.",
+    q: "Analisislah prinsip kerja panel surya tersebut hingga menghasilkan arus bolak-balik (AC) untuk peralatan laboratorium, serta jelaskan faktor cuaca yang memengaruhi efisiensinya!",
+    rubric: "Foton cahaya matahari menumbuk sel semikonduktor silikon memicu efek fotovoltaik sehingga menghasilkan arus searah (DC). Arus DC dialirkan ke inverter untuk diubah menjadi arus bolak-balik (AC). Faktor seperti tutupan awan, sudut kemiringan panel, dan suhu permukaan panel memengaruhi daya keluaran."
+  },
+  {
+    title: "Kasus 2: Potensi Energi Angin di Wilayah Pesisir Kepulauan",
+    scenario: "Sebuah kawasan pesisir memiliki embusan angin laut dan angin darat yang bertiup rutin sepanjang hari dengan kecepatan rata-rata 6–8 m/s.",
+    q: "Jelaskan bagaimana energi kinetik angin di wilayah pesisir tersebut dikonversi menjadi energi listrik dan mengapa ketinggian menara turbin sangat menentukan daya yang dihasilkan!",
+    rubric: "Energi kinetik udara bergerak (Ek = ½mv²) memutar sudu turbin menjadi energi mekanik rotasi, lalu memutar generator. Semakin tinggi menara, hambatan permukaan tanah/bangunan berkurang sehingga kecepatan angin lebih besar dan stabil."
+  },
+  {
+    title: "Kasus 3: Pemanfaatan Aliran Sungai Berdebit Besar (PLTMH)",
+    scenario: "Sebuah desa di daerah perbukitan memiliki aliran sungai berdebit besar dengan perbedaan ketinggian (head) sebesar 15 meter.",
+    q: "Rancanglah alur pemanfaatan aliran air sungai tersebut menjadi pembangkit listrik mikrohidro dan jelaskan hubungan antara ketinggian jatuh air dengan energi listrik yang dihasilkan!",
+    rubric: "Air dialirkan melalui saluran pembawa menuju bak penenang dan pipa pesat (penstock) ke turbin. Semakin besar ketinggian jatuh (h) dan debit air, semakin besar energi potensial (Ep = mgh) yang dikonversi menjadi energi mekanik turbin dan energi listrik."
+  },
+  {
+    title: "Kasus 4: Pengolahan Limbah Organik Kantin & Peternakan",
+    scenario: "Lingkungan sekolah dan peternakan warga sekitar menghasilkan puluhan kilogram sisa makanan dan kotoran ternak setiap hari yang menimbulkan bau tidak sedap.",
+    q: "Analisislah bagaimana limbah organik tersebut dapat diubah menjadi sumber energi terbarukan (biogas) sekaligus mengurangi emisi gas rumah kaca!",
+    rubric: "Limbah organik dimasukkan ke dalam digester anaerob (kedap udara) sehingga diuraikan bakteri menghasilkan gas metana (CH₄). Gas metana ditangkap dan digunakan sebagai bahan bakar kompor atau generator listrik, mencegah metana terlepas bebas ke atmosfer."
+  },
+  {
+    title: "Kasus 5: Pemilihan Sumber Energi Berdasarkan Kondisi Geografis",
+    scenario: "Wilayah A berada di lereng gunung berapi aktif dengan banyak sumber mata air panas, sedangkan Wilayah B berada di dataran rendah pesisir dengan paparan sinar matahari terik.",
+    q: "Bandingkan dan tentukan pembangkit energi terbarukan paling optimal untuk Wilayah A dan Wilayah B disertai alasan ilmiah berbasis karakteristik sumber energinya!",
+    rubric: "Wilayah A paling optimal mengembangkan PLTP (Panas Bumi) karena tersedia reservoir termal bawah tanah yang stabil 24 jam. Wilayah B paling optimal mengembangkan PLTS (Energi Surya) karena intensitas radiasi matahari tinggi dan tidak memiliki potensi panas bumi vulkanik."
+  }
+];
+
+function renderCases() {
+  const container = document.getElementById("cases-container");
+  container.innerHTML = CRITICAL_CASES.map((c, idx) => `
+    <div class="card">
+      <span class="badge">STUDI KASUS ${idx + 1}</span>
+      <h3 style="margin-bottom:8px;">${c.title}</h3>
+      <p style="background:#f8fafc;padding:12px;border-radius:10px;border-left:4px solid var(--navy);margin-bottom:10px;">${c.scenario}</p>
+      <p style="font-weight:600;margin-bottom:8px;">Pertanyaan Analisis: ${c.q}</p>
+      <textarea id="case-ans-${idx}" placeholder="Tuliskan analisis ilmiahmu di sini..."></textarea>
+      <button class="btn btn-secondary" onclick="revealCaseRubric(${idx})">💡 Cek Kunci Analisis Fisika</button>
+      <div id="case-rubric-${idx}" style="display:none;" class="feedback-box feedback-ok">
+        <strong>Acuan Analisis Ilmiah:</strong><br>${c.rubric}
+      </div>
+    </div>
+  `).join("");
+}
+
+function revealCaseRubric(idx) {
+  const val = document.getElementById(`case-ans-${idx}`).value.trim();
+  if (val.length < 10) {
+    showToast("⚠️ Tuliskan jawaban analisismu terlebih dahulu (minimal 10 karakter) sebelum melihat acuan kunci!", true);
+    return;
+  }
+  document.getElementById(`case-rubric-${idx}`).style.display = "block";
+}
+
+/* ==========================================================================
+   EVALUASI PEMBELAJARAN (15 SOAL PILIHAN GANDA C1-C4)
+   ========================================================================== */
+const EVAL_QUESTIONS = [
+  { cat: "Pemahaman Konsep", q: "1. Manakah pernyataan yang paling tepat mendefinisikan energi terbarukan?", opts: ["Energi yang berasal dari sisa fosil makhluk hidup purba", "Energi yang bersumber dari proses alam berkelanjutan dan cepat pulih secara alami", "Energi yang hanya dapat digunakan pada skala industri besar", "Energi yang tidak mengalami perubahan bentuk saat digunakan"], ans: 1, exp: "Energi terbarukan berasal dari proses alam berkelanjutan (matahari, angin, air, panas bumi, biomassa, laut) yang terus terisi kembali." },
+  { cat: "Pemahaman Konsep", q: "2. Prinsip kerja utama sel surya dalam mengubah cahaya matahari menjadi listrik adalah...", opts: ["Induksi magnetik pada kumparan tembaga", "Efek fotovoltaik pada bahan semikonduktor", "Pemuaian termal logam bimetal", "Konveksi fluida di dalam kolektor"], ans: 1, exp: "Sel surya memanfaatkan efek fotovoltaik untuk membebaskan elektron saat foton cahaya menumbuk material semikonduktor." },
+  { cat: "Pemahaman Konsep", q: "3. Perubahan bentuk energi yang terjadi secara berurutan pada Pembangkit Listrik Tenaga Bayu (PLTB) adalah...", opts: ["Energi potensial → energi panas → energi listrik", "Energi kinetik angin → energi mekanik turbin → energi listrik", "Energi kimia → energi mekanik → energi listrik", "Energi cahaya → energi kinetik → energi listrik"], ans: 1, exp: "Angin memiliki energi kinetik yang menggerakkan sudu turbin (energi mekanik) lalu diubah generator menjadi listrik." },
+  { cat: "Pemahaman Konsep", q: "4. Pada Pembangkit Listrik Tenaga Panas Bumi (PLTP), fluida yang digunakan untuk memutar sudu turbin secara langsung adalah...", opts: ["Air dingin dari sungai terdekat", "Uap panas bertekanan tinggi dari reservoir bumi", "Gas metana hasil fermentasi limbah", "Minyak bumi yang dipanaskan"], ans: 1, exp: "PLTP memanfaatkan uap panas bertekanan tinggi dari dalam kerak bumi untuk memutar turbin uap." },
+  { cat: "Pemahaman Konsep", q: "5. Gas mudah terbakar yang menjadi komponen utama biogas hasil fermentasi anaerob kotoran ternak adalah...", opts: ["Karbon monoksida (CO)", "Metana (CH4)", "Ozon (O3)", "Argon (Ar)"], ans: 1, exp: "Penguraian bahan organik tanpa oksigen oleh bakteri metanogen menghasilkan gas metana (CH4)." },
+
+  { cat: "Berbasis Kasus", q: "6. Sebuah gedung sekolah memasang PLTS Atap, namun peralatan laboratorium memerlukan arus bolak-balik (AC). Komponen tambahan yang wajib dipasang setelah panel surya adalah...", opts: ["Inverter", "Pipa pesat", "Kondensor", "Digester"], ans: 0, exp: "Panel surya menghasilkan arus searah (DC), sehingga diperlukan inverter untuk mengubahnya menjadi arus bolak-balik (AC)." },
+  { cat: "Berbasis Kasus", q: "7. Sebuah desa di kawasan pegunungan memiliki sungai dengan debit air stabil dan terjunan air setinggi 20 meter. Pembangkit paling sesuai untuk desa tersebut adalah...", opts: ["PLTB (Energi Angin)", "PLTMH / PLTA (Energi Air)", "PLTS Terapung", "Pembangkit Pasang Surut"], ans: 1, exp: "Kombinasi debit air stabil dan ketinggian jatuh (head) 20 m sangat ideal untuk Pembangkit Listrik Tenaga Mikrohidro (PLTMH)." },
+  { cat: "Berbasis Kasus", q: "8. Di sebuah kawasan pesisir kepulauan, kecepatan angin bertiup stabil sepanjang tahun. Jika perencana ingin menggandakan daya kinetik angin yang ditangkap turbin, langkah paling efektif adalah...", opts: ["Memperpanjang jari-jari sudu turbin agar luas sapuan membesar", "Mengecat menara turbin dengan warna gelap", "Mengurangi jumlah lilitan pada generator", "Memasang turbin di balik gedung tinggi"], ans: 0, exp: "Daya angin sebanding dengan luas sapuan rotor (A = πr²), sehingga memperpanjang sudu meningkatkan penangkapan energi secara signifikan." },
+  { cat: "Berbasis Kasus", q: "9. Sebuah pabrik pengolahan kelapa sawit menghasilkan limbah cair organik (POME) dalam jumlah besar. Pemanfaatan limbah tersebut menjadi listrik merupakan penerapan dari...", opts: ["Energi Geotermal", "Bioenergi (Biogas)", "Energi Pasang Surut", "Energi Surya Termal"], ans: 1, exp: "Limbah cair organik sawit dapat diolah secara anaerob menjadi biogas (metana) untuk membangkitkan listrik." },
+  { cat: "Berbasis Kasus", q: "10. Indonesia terletak di jalur Cincin Api Pasifik (Ring of Fire) dengan banyak gunung api. Kondisi geologis ini membuat Indonesia memiliki potensi sangat besar pada sektor...", opts: ["Energi Panas Bumi (Geotermal)", "Energi Pasang Surut Kutub", "Energi Fosil Batu Bara Baru", "Energi Angin Topan"], ans: 0, exp: "Aktivitas magmatik di jalur gunung api menciptakan reservoir panas bumi yang melimpah di Indonesia." },
+
+  { cat: "Penalaran C3-C4", q: "11. Sebuah PLTA memiliki ketinggian jatuh air 40 m. Jika debit air dijaga tetap namun ketinggian bendungan dinaikkan menjadi 60 m, bagaimana dampaknya terhadap energi potensial air yang tersedia?", opts: ["Menurun menjadi setengahnya", "Meningkat 1,5 kali lipat karena Ep berbanding lurus dengan ketinggian (h)", "Tetap sama karena massa jenis air tidak berubah", "Menurun karena gesekan udara bertambah"], ans: 1, exp: "Berdasarkan Ep = m · g · h, jika h naik dari 40 m ke 60 m (1,5 kali), energi potensial air juga meningkat 1,5 kali lipat." },
+  { cat: "Penalaran C3-C4", q: "12. Mengapa turbin arus laut dapat menghasilkan daya listrik yang besar meskipun kecepatan aliran arusnya lebih lambat dibandingkan kecepatan angin pada PLTB?", opts: ["Karena air laut memiliki suhu lebih hangat daripada udara", "Karena massa jenis air laut sekitar 800 kali lebih besar daripada udara", "Karena air laut mengandung garam yang menghantarkan listrik ke turbin", "Karena turbin laut tidak memiliki gesekan poros"], ans: 1, exp: "Energi kinetik fluida bergantung pada massa jenis (ρ). Massa jenis air laut (~1025 kg/m³) jauh lebih besar dari udara (~1,2 kg/m³)." },
+  { cat: "Penalaran C3-C4", q: "13. Pada sistem PLTP, uap yang telah memutar turbin dialirkan menuju kondensor untuk didinginkan menjadi air lalu diinjeksikan kembali ke dalam bumi. Tujuan utama proses injeksi kembali ini adalah...", opts: ["Mendinginkan inti bumi agar tidak meletus", "Menjaga kelestarian tekanan dan volume fluida di dalam reservoir panas bumi", "Mengubah air menjadi bahan bakar fosil", "Mengurangi tegangan listrik pada generator"], ans: 1, exp: "Re-injeksi air kondensat menjaga keseimbangan massa dan tekanan reservoir geotermal agar tetap berkelanjutan." },
+  { cat: "Penalaran C3-C4", q: "14. Sebuah daerah terpencil menginginkan pasokan listrik 24 jam penuh tanpa menggunakan baterai berkapasitas raksasa. Jika daerah tersebut hanya memiliki potensi surya dan biomassa limbah pertanian, strategi terbaik adalah...", opts: ["Menggunakan PLTS saja pada siang dan malam hari", "Mengombinasikan sistem hibrida PLTS pada siang hari dan PLTBiomassa pada malam hari", "Menggunakan PLTB tanpa angin", "Mengandalkan panel surya dengan lampu sorot buatan di malam hari"], ans: 1, exp: "Sistem hibrida PLTS (siang) dan PLTBiomassa (malam/cuaca mendung) menjamin pasokan listrik 24 jam secara berkelanjutan." },
+  { cat: "Penalaran C3-C4", q: "15. Dalam hukum kekekalan energi, energi listrik yang dihasilkan oleh generator selalu lebih kecil dibandingkan total energi input (misalnya energi kinetik angin atau air). Penyebab ilmiah paling tepat dari fenomena ini adalah...", opts: ["Sebagian energi terkonversi menjadi energi panas dan bunyi akibat gesekan mekanis dan hambatan listrik", "Energi musnah saat melewati kabel penghantar", "Generator menyerap massa air atau udara", "Hukum kekekalan energi tidak berlaku pada energi terbarukan"], ans: 0, exp: "Energi tidak musnah, melainkan sebagian berubah menjadi energi panas akibat gesekan turbin dan rugi-rugi hambatan listrik (efisiensi < 100%)." }
+];
+
+let currentQIndex = 0;
+let userAnswers = new Array(EVAL_QUESTIONS.length).fill(null);
+
+function startEvaluation() {
+  const name = document.getElementById("student-name").value.trim();
+  const cls = document.getElementById("student-class").value.trim();
+  const absen = document.getElementById("student-absen").value.trim();
+  const school = document.getElementById("student-school").value.trim();
+
+  if (!name || !cls) {
+    showToast("⚠️ Harap isi Nama Lengkap dan Kelas terlebih dahulu sebelum memulai evaluasi!", true);
+    return;
+  }
+
+  // Simpan juga ke identitas global
+  appState.student = { name, className: cls, absen, school };
+  saveState();
+
+  currentQIndex = 0;
+  userAnswers = new Array(EVAL_QUESTIONS.length).fill(null);
+  document.getElementById("eval-start-card").style.display = "none";
+  document.getElementById("eval-result-card").style.display = "none";
+  document.getElementById("eval-quiz-card").style.display = "block";
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qObj = EVAL_QUESTIONS[currentQIndex];
+  document.getElementById("q-category-badge").textContent = qObj.cat;
+  document.getElementById("q-num").textContent = currentQIndex + 1;
+  document.getElementById("q-text").textContent = qObj.q;
+
+  document.getElementById("q-nav-dots").innerHTML = EVAL_QUESTIONS.map((_, i) => {
+    let bg = "#e2e8f0", color = "#1e293b";
+    if (i === currentQIndex) { bg = "var(--navy)"; color = "#fff"; }
+    else if (userAnswers[i] !== null) { bg = "var(--emerald)"; color = "#0f172a"; }
+    return `<button onclick="jumpQuestion(${i})" style="width:34px;height:34px;border:none;border-radius:8px;background:${bg};color:${color};font-weight:700;cursor:pointer;">${i+1}</button>`;
+  }).join("");
+
+  document.getElementById("q-options").innerHTML = qObj.opts.map((opt, idx) => `
+    <button class="option-btn ${userAnswers[currentQIndex] === idx ? 'selected' : ''}" onclick="selectEvalOption(${idx})">
+      ${String.fromCharCode(65 + idx)}. ${opt}
+    </button>
+  `).join("");
+
+  document.getElementById("btn-prev-q").style.visibility = currentQIndex === 0 ? "hidden" : "visible";
+  const isLast = currentQIndex === EVAL_QUESTIONS.length - 1;
+  document.getElementById("btn-next-q").style.display = isLast ? "none" : "inline-flex";
+  document.getElementById("btn-finish-q").style.display = isLast ? "inline-flex" : "none";
+}
+
+function selectEvalOption(idx) {
+  userAnswers[currentQIndex] = idx;
+  renderQuestion();
+}
+
+function changeQuestion(step) {
+  currentQIndex = Math.max(0, Math.min(EVAL_QUESTIONS.length - 1, currentQIndex + step));
+  renderQuestion();
+}
+
+function jumpQuestion(idx) {
+  currentQIndex = idx;
+  renderQuestion();
+}
+
+function requestFinishEvaluation() {
+  const unanswered = userAnswers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    showConfirmModal(
+      "Soal Belum Lengkap",
+      `Masih ada ${unanswered} soal yang belum dijawab. Apakah kamu yakin ingin menyelesaikan evaluasi sekarang?`,
+      executeFinishEvaluation
+    );
+  } else {
+    executeFinishEvaluation();
+  }
+}
+
+function executeFinishEvaluation() {
+  let benar = 0;
+  EVAL_QUESTIONS.forEach((q, i) => {
+    if (userAnswers[i] === q.ans) benar++;
+  });
+  const salah = EVAL_QUESTIONS.length - benar;
+  const nilai = Math.round((benar / EVAL_QUESTIONS.length) * 100);
+
+  let predikat = "Perlu Bimbingan";
+  if (nilai >= 90) predikat = "Sangat Baik (A)";
+  else if (nilai >= 80) predikat = "Baik (B)";
+  else if (nilai >= 70) predikat = "Cukup (C)";
+
+  const name = document.getElementById("student-name").value.trim();
+  const cls = document.getElementById("student-class").value.trim();
+  const absen = document.getElementById("student-absen").value.trim();
+  const school = document.getElementById("student-school").value.trim();
+
+  appState.evalResult = { name, cls, absen, school, nilai, benar, salah, predikat, date: new Date().toLocaleString("id-ID") };
+  saveState();
+
+  sendToGoogleSheets({
+    type: "EVALUASI",
+    nama: name,
+    kelas: cls,
+    absen: absen || "-",
+    sekolah: school || "-",
+    skorGame: getTotalGameScore(),
+    nilaiEvaluasi: nilai,
+    benar: benar,
+    salah: salah,
+    refleksi: "-"
+  });
+
+  document.getElementById("eval-quiz-card").style.display = "none";
+  const resCard = document.getElementById("eval-result-card");
+  resCard.style.display = "block";
+
+  const reviewHtml = EVAL_QUESTIONS.map((q, i) => {
+    const isOk = userAnswers[i] === q.ans;
+    return `
+      <div class="feedback-box ${isOk ? 'feedback-ok' : 'feedback-err'}">
+        <strong>${q.q}</strong><br>
+        Jawaban Kamu: ${userAnswers[i] !== null ? q.opts[userAnswers[i]] : '<em>Tidak dijawab</em>'} |
+        Kunci: <strong>${q.opts[q.ans]}</strong><br>
+        <small><em>Pembahasan: ${q.exp}</em></small>
+      </div>
+    `;
+  }).join("");
+
+  resCard.innerHTML = `
+    <span class="badge">HASIL EVALUASI PEMBELAJARAN</span>
+    <h2>Selamat, ${name} (${cls})!</h2>
+    <p style="color:var(--text-muted);margin-bottom:12px;">${absen ? 'No. Absen/NISN: ' + absen + ' • ' : ''}${school}</p>
+    <div class="grid-3" style="margin:16px 0;">
+      <div class="card" style="text-align:center;margin:0;background:var(--navy);color:#fff;">
+        <small>NILAI AKHIR</small>
+        <h1 style="font-size:2.6rem;color:var(--sun);">${nilai}</h1>
+        <span>${predikat}</span>
+      </div>
+      <div class="card" style="text-align:center;margin:0;">
+        <small>JAWABAN BENAR</small>
+        <h1 style="font-size:2.4rem;color:var(--emerald-dark);">${benar}</h1>
+        <span>dari 15 Soal</span>
+      </div>
+      <div class="card" style="text-align:center;margin:0;">
+        <small>JAWABAN SALAH</small>
+        <h1 style="font-size:2.4rem;color:var(--danger);">${salah}</h1>
+        <span>Soal</span>
+      </div>
+    </div>
+    <p id="sheets-sync-msg" style="font-size:0.9rem;color:var(--emerald-dark);font-weight:600;margin-bottom:14px;">
+      📡 Mengirim rekap nilai ke Google Spreadsheet guru...
+    </p>
+    <button class="btn btn-primary" onclick="restartEval()">🔄 Ulangi Evaluasi</button>
+    <h3 style="margin-top:24px;">📖 Pembahasan Lengkap Setiap Soal</h3>
+    ${reviewHtml}
+  `;
+}
+
+function restartEval() {
+  document.getElementById("eval-result-card").style.display = "none";
+  document.getElementById("eval-start-card").style.display = "block";
+}
+
+/* ==========================================================================
+   REFLEKSI PEMBELAJARAN & INTEGRASI GOOGLE APPS SCRIPT
+   ========================================================================== */
+function submitReflection() {
+  const nama = document.getElementById("ref-name").value.trim();
+  const kelas = document.getElementById("ref-class").value.trim();
+  const q1 = document.getElementById("ref-q1").value.trim();
+  const q2 = document.getElementById("ref-q2").value.trim();
+  const q3 = document.getElementById("ref-q3").value.trim();
+  const q4 = document.getElementById("ref-q4").value.trim();
+
+  if (!nama || !kelas || !q1 || !q2 || !q3 || !q4) {
+    showToast("⚠️ Mohon lengkapi identitas dan keempat pertanyaan refleksi sebelum mengirim!", true);
+    return;
+  }
+
+  const gabunganRefleksi = `1) ${q1} | 2) ${q2} | 3) ${q3} | 4) ${q4}`;
+  appState.reflectionSent = true;
+  if (!appState.student.name) {
+    appState.student.name = nama;
+    appState.student.className = kelas;
+  }
+  saveState();
+
+  sendToGoogleSheets({
+    type: "REFLEKSI",
+    nama: nama,
+    kelas: kelas,
+    absen: appState.student.absen || "-",
+    sekolah: appState.student.school || "-",
+    skorGame: getTotalGameScore(),
+    nilaiEvaluasi: appState.evalResult ? appState.evalResult.nilai : 0,
+    benar: appState.evalResult ? appState.evalResult.benar : 0,
+    salah: appState.evalResult ? appState.evalResult.salah : 0,
+    refleksi: gabunganRefleksi
+  });
+
+  document.getElementById("ref-status").innerHTML = `
+    <div class="feedback-box feedback-ok">
+      ✅ Terima kasih <strong>${nama}</strong>! Jawaban refleksi kamu telah dicatat dan dikirimkan ke rekap pembelajaran.
+    </div>
+  `;
+  showToast("✅ Refleksi pembelajaran berhasil dikirim!");
+}
+
+async function sendToGoogleSheets(payload) {
+  const msgEl = document.getElementById("sheets-sync-msg");
+  if (!navigator.onLine) {
+    if (msgEl) msgEl.textContent = "⚠️ Koneksi offline: Data tersimpan lokal di perangkat.";
+    return;
+  }
+  if (CONFIG.GOOGLE_APPS_SCRIPT_URL === "GOOGLE_APPS_SCRIPT_URL") {
+    if (msgEl) msgEl.textContent = "ℹ️ Mode Preview Lokal (URL Google Apps Script belum diatur pada CONFIG).";
+    return;
+  }
+  try {
+    await fetch(CONFIG.GOOGLE_APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (msgEl) msgEl.textContent = "✅ Data hasil belajar berhasil direkap ke Google Spreadsheet!";
+  } catch (err) {
+    if (msgEl) msgEl.textContent = "⚠️ Gagal menyinkronkan ke server, namun nilai tetap tersimpan di perangkat.";
+  }
+}
+
+/* ==========================================================================
+   KALKULASI PROGRES BELAJAR & LENCANA
+   ========================================================================== */
+function getTotalGameScore() {
+  return Object.values(appState.gameScores).reduce((a, b) => a + b, 0);
+}
+
+function updateAllProgressUI() {
+  const matCount = appState.visitedEnergies.length;
+  const gameCount = Object.keys(appState.completedGames).length;
+  const evalDone = appState.evalResult !== null ? 1 : 0;
+  const refDone = appState.reflectionSent ? 1 : 0;
+
+  const pct = Math.round(((matCount / 6) * 40) + ((gameCount / 5) * 30) + (evalDone * 20) + (refDone * 10));
+
+  document.getElementById("sidebar-pct").textContent = pct + "%";
+  document.getElementById("sidebar-bar").style.width = pct + "%";
+  document.getElementById("home-pct").textContent = pct + "%";
+  document.getElementById("home-bar").style.width = pct + "%";
+  document.getElementById("home-mat-count").textContent = matCount;
+  document.getElementById("home-game-count").textContent = gameCount;
+  document.getElementById("home-eval-score").textContent = appState.evalResult ? appState.evalResult.nilai : "Belum";
+
+  const s = appState.student;
+  document.getElementById("prog-identity").textContent = (s && s.name)
+    ? `${s.name} (${s.className})${s.school ? ' - ' + s.school : ''}`
+    : "Belum Dilengkapi";
+  document.getElementById("prog-mat").textContent = `${Math.round((matCount/6)*100)}% (${matCount}/6 Energi)`;
+  document.getElementById("prog-game").textContent = `${gameCount} dari 5 Game`;
+  document.getElementById("prog-game-pts").textContent = `${getTotalGameScore()} Poin`;
+  document.getElementById("prog-eval").textContent = appState.evalResult ? `${appState.evalResult.nilai} (${appState.evalResult.predikat})` : "Belum Dikerjakan";
+  document.getElementById("prog-status").textContent = pct === 100 ? "🎉 Tuntas 100%" : `Berjalan (${pct}%)`;
+
+  const badges = [
+    { title: "🌱 Penjelajah Energi Hijau", desc: "Membuka seluruh 6 materi energi terbarukan", unlocked: matCount === 6 },
+    { title: "🎮 Master Energy Challenge", desc: "Menyelesaikan seluruh 5 mini-game", unlocked: gameCount === 5 },
+    { title: "🎓 Fisikawan Muda Berkelanjutan", desc: "Memperoleh nilai evaluasi ≥ 80", unlocked: appState.evalResult && appState.evalResult.nilai >= 80 }
+  ];
+  document.getElementById("badges-list").innerHTML = badges.map(b => `
+    <div style="padding:12px;border-radius:10px;border:1px solid var(--border);background:${b.unlocked ? 'var(--emerald-light)' : '#f8fafc'};opacity:${b.unlocked ? '1' : '0.6'};">
+      <strong>${b.title}</strong> ${b.unlocked ? '<span class="badge">TERBUKA</span>' : '<span class="badge" style="background:#e2e8f0;color:#475569;">TERKUNCI</span>'}
+      <p style="font-size:0.86rem;margin-top:4px;">${b.desc}</p>
+    </div>
+  `).join("");
+}
+
+function requestResetProgress() {
+  showConfirmModal(
+    "Reset Progres Belajar",
+    "Yakin ingin menghapus seluruh progres belajar, skor game, dan identitas siswa yang tersimpan di browser ini?",
+    () => {
+      localStorage.removeItem("ree_state_v2");
+      appState = JSON.parse(JSON.stringify(defaultState));
+      document.getElementById("global-name").value = "";
+      document.getElementById("global-class").value = "";
+      document.getElementById("global-absen").value = "";
+      document.getElementById("global-school").value = "";
+      renderEnergyCards();
+      syncStudentIdentityUI();
+      updateAllProgressUI();
+      showToast("🗑️ Progres belajar lokal berhasil direset.");
+    }
+  );
+}
+
+/* Inisialisasi Awal */
+renderEnergyCards();
+selectSim("surya");
+loadGame(1);
+renderCases();
+syncStudentIdentityUI();
+updateAllProgressUI();
+</script>
+
+<!--
+================================================================================
+KODE GOOGLE APPS SCRIPT (Code.gs) - SALIN KE EKSTENSI > APPS SCRIPT DI GOOGLE SHEETS
+================================================================================
+function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var data = JSON.parse(e.postData.contents);
+    var timestamp = new Date();
+
+    if (!data.nama || !data.kelas) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Nama dan kelas wajib diisi" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheetsConfig = {
+      "DATA_PESERTA": ["Tanggal & Waktu", "Nama Peserta Didik", "Kelas", "Absen/NISN", "Asal Sekolah"],
+      "HASIL_KUIS": ["Tanggal & Waktu", "Nama Peserta Didik", "Kelas", "Nilai Evaluasi", "Jumlah Benar", "Jumlah Salah"],
+      "HASIL_GAME": ["Tanggal & Waktu", "Nama Peserta Didik", "Kelas", "Total Skor Game"],
+      "REFLEKSI": ["Tanggal & Waktu", "Nama Peserta Didik", "Kelas", "Jawaban Refleksi"],
+      "REKAP_NILAI": ["Tanggal & Waktu", "Nama Peserta Didik", "Kelas", "Absen/NISN", "Sekolah", "Skor Game", "Nilai Evaluasi", "Benar", "Salah", "Hasil Refleksi"]
+    };
+
+    for (var sheetName in sheetsConfig) {
+      var sheet = ss.getSheetByName(sheetName);
+      if (!sheet) {
+        sheet = ss.insertSheet(sheetName);
+        sheet.appendRow(sheetsConfig[sheetName]);
+        sheet.getRange(1, 1, 1, sheetsConfig[sheetName].length).setFontWeight("bold").setBackground("#0f172a").setFontColor("#ffffff");
+      }
+    }
+
+    ss.getSheetByName("DATA_PESERTA").appendRow([timestamp, data.nama, data.kelas, data.absen || "-", data.sekolah || "-"]);
+
+    if (data.type === "EVALUASI") {
+      ss.getSheetByName("HASIL_KUIS").appendRow([timestamp, data.nama, data.kelas, data.nilaiEvaluasi, data.benar, data.salah]);
+      ss.getSheetByName("HASIL_GAME").appendRow([timestamp, data.nama, data.kelas, data.skorGame]);
+    } else if (data.type === "REFLEKSI") {
+      ss.getSheetByName("REFLEKSI").appendRow([timestamp, data.nama, data.kelas, data.refleksi]);
+    }
+
+    ss.getSheetByName("REKAP_NILAI").appendRow([
+      timestamp, data.nama, data.kelas, data.absen || "-", data.sekolah || "-",
+      data.skorGame || 0, data.nilaiEvaluasi || 0, data.benar || 0, data.salah || 0, data.refleksi || "-"
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+================================================================================
+-->
+</body>
+</html>
